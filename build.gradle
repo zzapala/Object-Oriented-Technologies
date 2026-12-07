@@ -20,8 +20,12 @@ repositories {
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter'
+	implementation 'org.springframework.boot:spring-boot-starter-restclient'
+	implementation 'org.springframework.boot:spring-boot-starter-jackson'
+	implementation 'org.dhatim:fastexcel-reader:0.20.3'
 	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.dhatim:fastexcel:0.20.3'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
