@@ -15,3 +15,6 @@ out/
 data/raw/
 *.xlsx
 notka.md
+
+# Wyniki przetwarzania, odtwarzane lokalnie z data/raw/
+data/processed/
