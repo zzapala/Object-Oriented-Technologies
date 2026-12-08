@@ -2,7 +2,6 @@ package pl.edu.agh.to.familydistricts.domain;
 
 import java.util.Objects;
 
-/** Wspólne warunki poprawności żłobków i klubów dziecięcych. */
 final class FacilityValidation {
 
   private FacilityValidation() {}

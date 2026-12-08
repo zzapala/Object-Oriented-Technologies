@@ -9,8 +9,6 @@ import java.util.regex.Pattern;
  *     {@code Osiedle Avia}
  * @param building numer budynku, np. {@code 14A}
  * @param unit numer lokalu; {@code null}, jeśli źródło go nie podaje
- * @param postalCode kod pocztowy, np. {@code 31-216}
- * @param city miejscowość, np. {@code Kraków}
  */
 public record Address(String street, String building, String unit, String postalCode, String city) {
 
@@ -23,7 +21,6 @@ public record Address(String street, String building, String unit, String postal
     requireText(city, "city");
   }
 
-  /** Czy kod pocztowy należy do Krakowa (30-xxx albo 31-xxx). */
   public boolean hasKrakowPostalCode() {
     return KRAKOW_POSTAL_CODE.matcher(postalCode).matches();
   }

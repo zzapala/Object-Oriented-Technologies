@@ -5,11 +5,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Dane przedszkola z jednego roku szkolnego.
- *
- * @param places liczba miejsc
  * @param groups liczba oddziałów
- * @param children liczba dzieci
  * @param childrenByAge liczba dzieci według wieku w latach (2–9); wiek bez dzieci ma wartość 0
  */
 public record KindergartenYear(

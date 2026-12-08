@@ -2,7 +2,6 @@ package pl.edu.agh.to.familydistricts.preprocessing;
 
 import java.util.Locale;
 
-/** Pliki wynikowe przetwarzania. */
 public enum ProcessedFile {
   PRZEDSZKOLA,
   ZLOBKI,

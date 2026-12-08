@@ -6,9 +6,7 @@ import pl.edu.agh.to.familydistricts.domain.Address;
  * Placówka odczytana z wiersza tabeli żłobków albo klubów dziecięcych z portalu UMK. Dwa wiersze z
  * równymi wartościami wszystkich pól są duplikatami.
  *
- * @param name nazwa
  * @param address adres po normalizacji
- * @param places liczba miejsc
  */
 record PortalFacility(String name, Address address, int places) {
 

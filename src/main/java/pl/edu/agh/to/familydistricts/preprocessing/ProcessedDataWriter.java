@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Zapisuje pliki wynikowe w katalogu z {@link PreprocessingProperties#outputDirectory()}. */
 @Component
 public class ProcessedDataWriter {
 
@@ -19,7 +18,6 @@ public class ProcessedDataWriter {
     this.mapper = mapper;
   }
 
-  /** Zapisuje plik, zastępując jego poprzednią wersję, i zwraca jego ścieżkę. */
   public Path write(ProcessedFile file, ProcessedDataset<?> dataset) {
     Path target = outputDirectory.resolve(file.fileName());
     try {

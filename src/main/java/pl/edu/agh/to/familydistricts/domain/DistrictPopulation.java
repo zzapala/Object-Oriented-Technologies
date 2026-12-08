@@ -9,9 +9,6 @@ import java.util.TreeMap;
 /**
  * Mieszkańcy zameldowani na pobyt stały w jednej dzielnicy, w jednym dniu stanu.
  *
- * @param district dzielnica
- * @param stateDate data stanu, np. 31 grudnia 2025
- * @param total liczba wszystkich mieszkańców
  * @param byAge liczba mieszkańców według wieku w latach ukończonych w dniu stanu, od 0 do
  *     najstarszego mieszkańca; wiek bez mieszkańców ma wartość 0
  */

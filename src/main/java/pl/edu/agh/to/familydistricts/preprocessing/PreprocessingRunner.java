@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Przetwarza dane po imporcie, przy każdym uruchomieniu aplikacji. */
+/** Uruchamia się po {@code ImportRunner} ({@code @Order(1)}), żeby surowe zbiory już istniały. */
 @Component
 @Order(2)
 @ConditionalOnProperty(

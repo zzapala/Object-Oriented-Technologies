@@ -16,7 +16,6 @@ public final class Issues {
     collected.add(new Issue(record, description));
   }
 
-  /** Uwaga o wierszu, który pominięto, bo nie dało się go odczytać. */
   public void skippedRow(String record, String reason) {
     add(record, "pominięto wiersz, którego nie da się odczytać: " + reason);
   }

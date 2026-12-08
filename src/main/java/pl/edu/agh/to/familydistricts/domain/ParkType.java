@@ -2,7 +2,6 @@ package pl.edu.agh.to.familydistricts.domain;
 
 import java.util.Arrays;
 
-/** Rodzaj terenu zieleni według kolumny z typem z tabel parków miejskich i kieszonkowych. */
 public enum ParkType {
   PARK("Park"),
   RIVER_PARK("Park rzeczny"),
@@ -19,7 +18,6 @@ public enum ParkType {
     this.sourceLabel = sourceLabel;
   }
 
-  /** Rodzaj odpowiadający wartości ze źródła, bez względu na wielkość liter. */
   public static ParkType fromSourceLabel(String label) {
     return Arrays.stream(values())
         .filter(type -> type.sourceLabel.equalsIgnoreCase(label.strip()))

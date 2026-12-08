@@ -7,8 +7,6 @@ import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
 /**
  * Surowy zbiór, z którego powstał plik wynikowy.
  *
- * @param dataset który zbiór
- * @param sourceUrl adres, z którego pobrano dane
  * @param stateDate data stanu danych; {@code null}, jeśli źródło jej nie podaje
  * @param schoolYear rok szkolny, np. {@code 2024/25}; {@code null} dla zbiorów spoza SIO
  */

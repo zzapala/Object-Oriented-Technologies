@@ -14,7 +14,6 @@ import pl.edu.agh.to.familydistricts.preprocessing.ProcessedDataset;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedFile;
 import pl.edu.agh.to.familydistricts.preprocessing.SourceInfo;
 
-/** Przetwarza tabelę klubów dziecięcych z portalu UMK. */
 @Component
 public class ChildrenClubPreprocessor implements DatasetPreprocessor<ChildrenClub> {
 

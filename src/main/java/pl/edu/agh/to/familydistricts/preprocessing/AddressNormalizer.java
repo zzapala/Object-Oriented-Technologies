@@ -49,7 +49,6 @@ public final class AddressNormalizer {
    * @param building numer budynku; może zawierać numer lokalu albo być pusty, jeśli numer jest w
    *     polu ulicy
    * @param unit numer lokalu; może być pusty
-   * @param postalCode kod pocztowy
    * @param city miejscowość, także w postaci {@code Kraków-Podgórze}
    */
   public static Address normalize(

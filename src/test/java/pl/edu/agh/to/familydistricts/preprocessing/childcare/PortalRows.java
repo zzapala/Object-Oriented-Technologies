@@ -10,7 +10,6 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Buduje tabele żłobków i klubów z portalu UMK do testów. */
 final class PortalRows {
 
   static final JsonMapper MAPPER = JsonMapper.builder().build();

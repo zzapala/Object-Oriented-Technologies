@@ -10,14 +10,13 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Buduje surowe zbiory SIO do testów przetwarzania przedszkoli. */
 final class SioRows {
 
   static final JsonMapper MAPPER = JsonMapper.builder().build();
 
   private SioRows() {}
 
-  /** Wiersz SIO z typowymi wartościami; {@code overrides} zastępuje lub usuwa (null) kolumny. */
+  /** Wiersz SIO z typowymi wartościami; {@code overrides} zastępuje kolumny (null = puste pole). */
   static ObjectNode row(String rspo, Map<String, Object> overrides) {
     ObjectNode row = MAPPER.createObjectNode();
     row.put("RSPO", rspo);

@@ -8,7 +8,6 @@ import java.util.TreeMap;
 /**
  * Wszystkie lata szkolne jednego przedszkola, przed połączeniem w jeden rekord.
  *
- * @param rspo numer RSPO
  * @param years wpisy według roku szkolnego, od najstarszego
  * @param allSchoolYears wszystkie lata szkolne obecne w przetwarzanych zbiorach
  */

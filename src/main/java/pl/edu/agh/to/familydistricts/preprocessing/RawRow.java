@@ -54,7 +54,6 @@ public final class RawRow {
     return toInt(field, value);
   }
 
-  /** Liczba, także ułamkowa, np. powierzchnia w hektarach. */
   public double requiredDouble(String field) {
     JsonNode value = fields.get(field);
     if (value == null || !value.isNumber()) {

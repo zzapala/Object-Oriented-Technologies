@@ -12,7 +12,6 @@ import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
  */
 public interface DatasetPreprocessor<T> {
 
-  /** Plik, który powstaje z przetwarzania. */
   ProcessedFile output();
 
   /** Surowe zbiory, których potrzebuje {@link #process(List)}, w tej kolejności. */

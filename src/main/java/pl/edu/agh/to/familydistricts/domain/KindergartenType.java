@@ -2,7 +2,6 @@ package pl.edu.agh.to.familydistricts.domain;
 
 import java.util.Arrays;
 
-/** Rodzaj placówki wychowania przedszkolnego według SIO. */
 public enum KindergartenType {
   KINDERGARTEN("Przedszkole"),
   PRESCHOOL_CLASS_IN_PRIMARY_SCHOOL("Oddział przedszkolny w szkole podstawowej"),

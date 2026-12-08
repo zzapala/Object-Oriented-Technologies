@@ -7,11 +7,8 @@ import java.util.Objects;
  * Park miejski albo kieszonkowy. Park może leżeć w kilku dzielnicach; podział jego powierzchni
  * między nie należy do przypisania do dzielnic.
  *
- * @param name nazwa
  * @param kind park miejski albo kieszonkowy, według tabeli źródłowej
- * @param type rodzaj parku
  * @param districts dzielnice, w których leży park, bez powtórzeń, w kolejności numerów
- * @param areaHa powierzchnia w hektarach
  */
 public record Park(
     String name, ParkKind kind, ParkType type, List<District> districts, double areaHa) {

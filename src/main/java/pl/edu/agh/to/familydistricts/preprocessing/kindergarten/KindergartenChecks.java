@@ -6,10 +6,8 @@ import java.util.Objects;
 import pl.edu.agh.to.familydistricts.domain.Address;
 import pl.edu.agh.to.familydistricts.preprocessing.Issues;
 
-/** Kontrole danych przedszkola uruchamiane przez {@link KindergartenPreprocessor}. */
 final class KindergartenChecks {
 
-  /** Wszystkie kontrole, w kolejności uruchamiania. */
   static final List<KindergartenCheck> ALL =
       List.of(
           KindergartenChecks::missingSchoolYear,
@@ -19,7 +17,6 @@ final class KindergartenChecks {
 
   private KindergartenChecks() {}
 
-  /** Placówka nie występuje w którymś z przetwarzanych lat szkolnych. */
   static void missingSchoolYear(KindergartenHistory history, Issues issues) {
     List<String> missing =
         history.allSchoolYears().stream()
@@ -30,10 +27,7 @@ final class KindergartenChecks {
     }
   }
 
-  /**
-   * Placówka zmieniła ulicę albo numer budynku między latami szkolnymi. Zmiana lokalu albo kodu
-   * pocztowego nie jest zmianą miejsca.
-   */
+  /** Zmiana lokalu albo kodu pocztowego nie jest zmianą miejsca, więc porównujemy tylko budynek. */
   static void addressChange(KindergartenHistory history, Issues issues) {
     Address previous = null;
     for (Map.Entry<String, KindergartenEntry> year : history.years().entrySet()) {
@@ -48,7 +42,6 @@ final class KindergartenChecks {
     }
   }
 
-  /** W którymś roku szkolnym placówka ma więcej dzieci niż miejsc. */
   static void overCapacity(KindergartenHistory history, Issues issues) {
     history
         .years()
@@ -65,7 +58,6 @@ final class KindergartenChecks {
             });
   }
 
-  /** Suma dzieci według wieku nie zgadza się z łączną liczbą dzieci. */
   static void childrenByAgeSum(KindergartenHistory history, Issues issues) {
     history
         .years()

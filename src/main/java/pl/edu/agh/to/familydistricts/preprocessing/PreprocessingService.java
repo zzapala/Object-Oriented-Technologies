@@ -7,10 +7,6 @@ import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
 import pl.edu.agh.to.familydistricts.importer.RawDataStore;
 
-/**
- * Czyta surowe zbiory z {@code data/raw/}, uruchamia wszystkie {@link DatasetPreprocessor} i
- * zapisuje pliki wynikowe.
- */
 @Service
 public class PreprocessingService {
 

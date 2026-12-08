@@ -114,7 +114,6 @@ public class ParkPreprocessor implements DatasetPreprocessor<Park> {
     return districts;
   }
 
-  /** Nazwy kolumn w tabeli parków danego rodzaju. */
   private record Columns(ParkKind kind, String name, String type, String district, String area) {
 
     static Columns of(Dataset dataset) {
