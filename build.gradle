@@ -30,6 +30,10 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+tasks.named('bootRun') {
+	jvmArgs '-Dstdout.encoding=UTF-8'
+}
+
 spotless {
 	java {
 		target 'src/**/*.java'
