@@ -42,3 +42,17 @@ Pakiet `report`, oddzielony od `assignment`. `ImportSummaryPrinter` dostaje wyni
 - kontrolę: w dzielnicach + nieprzypisane = zaimportowane.
 
 Park leżący w kilku dzielnicach liczy się w wierszu każdej z nich, dlatego kontrola liczby parków liczy różne parki. Rekordy z importu muszą implementować `HasPlaces` (żłobki i kluby: liczba miejsc) i `ResidentGroup` (mieszkańcy: numer dzielnicy oraz liczba dzieci 0–2 i 3–6, policzona w preprocessingu).
+
+## Uruchomienie podsumowania
+
+```bash
+./gradlew bootRun
+```
+
+Aplikacja czyta z katalogu `data/`:
+
+- `data/processed/*.json`: dane po preprocessingu (kluby, żłobki, przedszkola, parki, mieszkańcy),
+- `data/uug.json`: wyniki geokodowania adresów (UUG); placówki w `processed` mają tylko adres, a współrzędne dołączamy z tego pliku,
+- `data/msip/dzielnice.json`: granice dzielnic. Przy pierwszym uruchomieniu są pobierane z MSIP i zapisywane, a kolejne uruchomienia nie łączą się z siecią.
+
+Podsumowanie mieszkańców bierze najnowszy stan z pliku. Wypisywanie przy starcie wyłącza `--family-districts.summary.enabled=false`.
