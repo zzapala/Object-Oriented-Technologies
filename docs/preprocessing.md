@@ -78,7 +78,7 @@ flowchart LR
         zl["żłobki: 3 tabele"]
         kl["kluby dziecięce"]
         mi["mieszkańcy 2023–2025"]
-        pa["parki miejskie, kieszonkowe"]
+        pa["parki miejskie"]
     end
 
     store["RawDataStore<br/>plik → DatasetSnapshot"]

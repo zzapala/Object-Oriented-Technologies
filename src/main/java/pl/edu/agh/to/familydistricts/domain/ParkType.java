@@ -8,9 +8,7 @@ public enum ParkType {
   FORT_PARK("Park na terenie fortecznym"),
   ECOLOGICAL_PARK("Park ekologiczny"),
   COMMONS("Park typu błonia (łąka publiczna)"),
-  MEADOW("Łąka"),
-  SQUARE("Skwer"),
-  GREEN_AREA("Zieleńce");
+  MEADOW("Łąka");
 
   private final String sourceLabel;
 

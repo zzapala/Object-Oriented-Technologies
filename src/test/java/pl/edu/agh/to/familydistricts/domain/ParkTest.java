@@ -19,9 +19,7 @@ class ParkTest {
         "Park na terenie fortecznym | FORT_PARK",
         "Park ekologiczny | ECOLOGICAL_PARK",
         "Park typu błonia (łąka publiczna) | COMMONS",
-        "Łąka | MEADOW",
-        "Skwer | SQUARE",
-        "Zieleńce | GREEN_AREA"
+        "Łąka | MEADOW"
       })
   void mapsSourceTypeLabels(String label, ParkType expected) {
     assertThat(ParkType.fromSourceLabel(label)).isEqualTo(expected);
@@ -38,11 +36,7 @@ class ParkTest {
   void keepsDistrictsSortedWithoutRepetitions() {
     Park park =
         new Park(
-            "Bulwary Wisły",
-            ParkKind.CITY_PARK,
-            ParkType.PARK,
-            List.of(District.VII, District.I, District.VII),
-            42.05);
+            "Bulwary Wisły", ParkType.PARK, List.of(District.VII, District.I, District.VII), 42.05);
 
     assertThat(park.districts()).containsExactly(District.I, District.VII);
   }
@@ -51,19 +45,17 @@ class ParkTest {
   void rejectsMissingNameDistrictsOrArea() {
     List<District> oldTown = List.of(District.I);
 
-    assertThatThrownBy(() -> new Park(" ", ParkKind.CITY_PARK, ParkType.PARK, oldTown, 1))
+    assertThatThrownBy(() -> new Park(" ", ParkType.PARK, oldTown, 1))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new Park("P", ParkKind.CITY_PARK, ParkType.PARK, List.of(), 1))
+    assertThatThrownBy(() -> new Park("P", ParkType.PARK, List.of(), 1))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("dzielnicy");
-    assertThatThrownBy(() -> new Park("P", ParkKind.CITY_PARK, ParkType.PARK, oldTown, 0))
+    assertThatThrownBy(() -> new Park("P", ParkType.PARK, oldTown, 0))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("powierzchnia");
-    assertThatThrownBy(() -> new Park("P", ParkKind.CITY_PARK, ParkType.PARK, oldTown, Double.NaN))
+    assertThatThrownBy(() -> new Park("P", ParkType.PARK, oldTown, Double.NaN))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new Park("P", ParkKind.CITY_PARK, null, oldTown, 1))
-        .isInstanceOf(NullPointerException.class);
-    assertThatThrownBy(() -> new Park("P", null, ParkType.PARK, oldTown, 1))
+    assertThatThrownBy(() -> new Park("P", null, oldTown, 1))
         .isInstanceOf(NullPointerException.class);
   }
 }

@@ -4,20 +4,17 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Park miejski albo kieszonkowy. Park może leżeć w kilku dzielnicach; podział jego powierzchni
- * między nie należy do przypisania do dzielnic.
+ * Park miejski. Park może leżeć w kilku dzielnicach; podział jego powierzchni między nie należy do
+ * przypisania do dzielnic.
  *
- * @param kind park miejski albo kieszonkowy, według tabeli źródłowej
  * @param districts dzielnice, w których leży park, bez powtórzeń, w kolejności numerów
  */
-public record Park(
-    String name, ParkKind kind, ParkType type, List<District> districts, double areaHa) {
+public record Park(String name, ParkType type, List<District> districts, double areaHa) {
 
   public Park {
     if (name == null || name.isBlank()) {
       throw new IllegalArgumentException("name nie może być puste");
     }
-    Objects.requireNonNull(kind, "kind");
     Objects.requireNonNull(type, "type");
     districts = districts.stream().distinct().sorted().toList();
     if (districts.isEmpty()) {
