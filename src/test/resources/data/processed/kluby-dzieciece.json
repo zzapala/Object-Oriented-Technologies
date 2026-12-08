@@ -1,0 +1,48 @@
+{
+    "sources":  [
+                    {
+                        "dataset":  "KLUBY_DZIECIECE",
+                        "sourceUrl":  "https://api.um.krakow.pl/opendata-zdrowie-kluby-dzieciece/v1/kluby-dzieciece?$first=100000",
+                        "stateDate":  "2026-07-22",
+                        "schoolYear":  null
+                    }
+                ],
+    "records":  [
+                    {
+                        "name":  "\"BIG BEN\"",
+                        "address":  {
+                                        "street":  "Puszkarska",
+                                        "building":  "7I",
+                                        "unit":  "D",
+                                        "postalCode":  "30-644",
+                                        "city":  "Kraków"
+                                    },
+                        "places":  15
+                    },
+                    {
+                        "name":  "\"Dziecięcy Zakątek\"",
+                        "address":  {
+                                        "street":  "Podlesie",
+                                        "building":  "5",
+                                        "unit":  "35",
+                                        "postalCode":  "30-667",
+                                        "city":  "Kraków"
+                                    },
+                        "places":  15
+                    },
+                    {
+                        "name":  "\"Świat Według Maluszka\", Dominika Izbińska",
+                        "address":  {
+                                        "street":  "Wolska",
+                                        "building":  "7D",
+                                        "unit":  null,
+                                        "postalCode":  "30-663",
+                                        "city":  "Kraków"
+                                    },
+                        "places":  22
+                    }
+                ],
+    "issues":  [
+
+               ]
+}
