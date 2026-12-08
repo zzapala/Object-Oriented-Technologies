@@ -1,8 +1,5 @@
 package pl.edu.agh.to.familydistricts.preprocessing.childcare;
 
-import java.text.Collator;
-import java.util.Comparator;
-import java.util.Locale;
 import pl.edu.agh.to.familydistricts.domain.Address;
 
 /**
@@ -14,9 +11,6 @@ import pl.edu.agh.to.familydistricts.domain.Address;
  * @param places liczba miejsc
  */
 record PortalFacility(String name, Address address, int places) {
-
-  /** Kolejność alfabetyczna według polskich reguł. */
-  static final Comparator<String> POLISH_ORDER = Collator.getInstance(Locale.of("pl"))::compare;
 
   /** Identyfikator w uwagach: nazwa z adresem, bo nazwy się powtarzają. */
   String label() {

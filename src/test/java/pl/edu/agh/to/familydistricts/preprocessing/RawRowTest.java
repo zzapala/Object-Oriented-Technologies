@@ -51,6 +51,16 @@ class RawRowTest {
   }
 
   @Test
+  void readsFractionalNumbers() {
+    assertThat(ROW.requiredDouble("Ułamek")).isEqualTo(1.5);
+    assertThat(ROW.requiredDouble("Liczba miejsc")).isEqualTo(15.0);
+    assertThatThrownBy(() -> ROW.requiredDouble("Tekst"))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ROW.requiredDouble("Brak"))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
   void requiredTextRejectsBlank() {
     assertThatThrownBy(() -> ROW.requiredText("Pusta"))
         .isInstanceOf(IllegalArgumentException.class)

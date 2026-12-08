@@ -10,6 +10,7 @@ import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
 import pl.edu.agh.to.familydistricts.preprocessing.DatasetPreprocessor;
 import pl.edu.agh.to.familydistricts.preprocessing.Issues;
+import pl.edu.agh.to.familydistricts.preprocessing.PolishCollation;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedDataset;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedFile;
 import pl.edu.agh.to.familydistricts.preprocessing.SourceInfo;
@@ -40,13 +41,13 @@ public class NurseryPreprocessor implements DatasetPreprocessor<Nursery> {
       }
     }
     nurseries.sort(
-        Comparator.comparing(Nursery::name, PortalFacility.POLISH_ORDER)
-            .thenComparing(nursery -> nursery.address().street(), PortalFacility.POLISH_ORDER)
+        Comparator.comparing(Nursery::name, PolishCollation.ORDER)
+            .thenComparing(nursery -> nursery.address().street(), PolishCollation.ORDER)
             .thenComparing(nursery -> nursery.address().building()));
     return new ProcessedDataset<>(
         snapshots.stream().map(SourceInfo::of).toList(),
         nurseries,
-        issues.sortedBy(PortalFacility.POLISH_ORDER));
+        issues.sortedBy(PolishCollation.ORDER));
   }
 
   static NurseryKind kindOf(Dataset dataset) {

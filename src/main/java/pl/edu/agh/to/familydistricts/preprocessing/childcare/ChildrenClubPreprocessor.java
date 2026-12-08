@@ -9,6 +9,7 @@ import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
 import pl.edu.agh.to.familydistricts.preprocessing.DatasetPreprocessor;
 import pl.edu.agh.to.familydistricts.preprocessing.Issues;
+import pl.edu.agh.to.familydistricts.preprocessing.PolishCollation;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedDataset;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedFile;
 import pl.edu.agh.to.familydistricts.preprocessing.SourceInfo;
@@ -40,13 +41,13 @@ public class ChildrenClubPreprocessor implements DatasetPreprocessor<ChildrenClu
                 facility ->
                     new ChildrenClub(facility.name(), facility.address(), facility.places()))
             .sorted(
-                Comparator.comparing(ChildrenClub::name, PortalFacility.POLISH_ORDER)
-                    .thenComparing(club -> club.address().street(), PortalFacility.POLISH_ORDER)
+                Comparator.comparing(ChildrenClub::name, PolishCollation.ORDER)
+                    .thenComparing(club -> club.address().street(), PolishCollation.ORDER)
                     .thenComparing(club -> club.address().building()))
             .toList();
     return new ProcessedDataset<>(
         snapshots.stream().map(SourceInfo::of).toList(),
         clubs,
-        issues.sortedBy(PortalFacility.POLISH_ORDER));
+        issues.sortedBy(PolishCollation.ORDER));
   }
 }

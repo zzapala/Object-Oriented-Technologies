@@ -12,6 +12,7 @@ import pl.edu.agh.to.familydistricts.domain.Address;
 import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.preprocessing.Issue;
 import pl.edu.agh.to.familydistricts.preprocessing.Issues;
+import pl.edu.agh.to.familydistricts.preprocessing.PolishCollation;
 
 class PortalFacilityReaderTest {
 
@@ -116,6 +117,6 @@ class PortalFacilityReaderTest {
   }
 
   private List<Issue> issues() {
-    return issues.sortedBy(PortalFacility.POLISH_ORDER);
+    return issues.sortedBy(PolishCollation.ORDER);
   }
 }
