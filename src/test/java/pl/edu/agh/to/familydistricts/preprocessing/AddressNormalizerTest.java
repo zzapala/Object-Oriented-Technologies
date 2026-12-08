@@ -144,6 +144,7 @@ class AddressNormalizerTest {
     assertThat(AddressNormalizer.clean(" \t ")).isNull();
     assertThat(AddressNormalizer.clean(null)).isNull();
     assertThat(AddressNormalizer.clean(" a  b ")).isEqualTo("a b");
+    assertThat(AddressNormalizer.clean("Nr \u00A03 ")).isEqualTo("Nr 3");
   }
 
   private static Address normalize(String street, String building, String unit) {

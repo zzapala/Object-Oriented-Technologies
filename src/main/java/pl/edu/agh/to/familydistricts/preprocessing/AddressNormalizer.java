@@ -26,7 +26,7 @@ import pl.edu.agh.to.familydistricts.domain.Address;
  */
 public final class AddressNormalizer {
 
-  private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+  private static final Pattern WHITESPACE = Pattern.compile("[\\s\\u00A0]+");
   private static final Pattern STREET_PREFIX =
       Pattern.compile("^(ul|al|os|pl)\\.\\s*", Pattern.CASE_INSENSITIVE);
   private static final Map<String, String> PREFIX_WORDS =
@@ -129,12 +129,15 @@ public final class AddressNormalizer {
     return withDistrict.matches() ? withDistrict.group(1) : city;
   }
 
-  /** Przycina spacje i zastępuje ciągi białych znaków jedną spacją; pusty tekst daje null. */
+  /**
+   * Przycina spacje i zastępuje ciągi białych znaków, także twardych spacji, jedną spacją; pusty
+   * tekst daje null.
+   */
   public static String clean(String value) {
     if (value == null) {
       return null;
     }
-    String cleaned = WHITESPACE.matcher(value.strip()).replaceAll(" ");
+    String cleaned = WHITESPACE.matcher(value).replaceAll(" ").strip();
     return cleaned.isEmpty() ? null : cleaned;
   }
 
