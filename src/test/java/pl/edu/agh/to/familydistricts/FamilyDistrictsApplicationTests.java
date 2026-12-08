@@ -3,7 +3,7 @@ package pl.edu.agh.to.familydistricts;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+@SpringBootTest(properties = "family-districts.import.run-on-startup=false")
 class FamilyDistrictsApplicationTests {
 
   @Test
