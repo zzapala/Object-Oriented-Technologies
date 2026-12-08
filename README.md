@@ -12,9 +12,70 @@ Pakiet bazowy: `pl.edu.agh.to.familydistricts`
 | Pakiet | Zawartość |
 |---|---|
 | `importer` | Pobieranie zbiorów danych z API, lokalny cache, sprawdzanie kompletności |
+| `preprocessing` | Czyszczenie i ujednolicanie surowych zbiorów, zapis 5 plików wynikowych |
 | `domain` | Model domenowy: dzielnice, placówki, parki, mieszkańcy |
 | `assignment` | Przypisywanie placówek i parków do dzielnic |
 | `report` | Podsumowanie importu dla 18 dzielnic |
+
+
+## Import danych
+
+Uruchomienie:
+
+```bash
+./gradlew bootRun
+```
+
+Aplikacja pobiera 11 zbiorów, zapisuje je w `data/raw/` i wypisuje tabelę z wynikiem importu.
+Kolejne uruchomienia czytają dane z `data/raw/` i nie odpytują usług. Ponowne pobranie wymusza:
+
+```bash
+./gradlew bootRun --args='--family-districts.import.refresh=true'
+```
+
+| Zbiór | Źródło | Sprawdzenie kompletności | Data stanu |
+|---|---|---|---|
+| Kluby dziecięce, żłobki (3 tabele), parki | API portalu UMK (`$first=100000`) | liczba wierszy = `number_of_rows` z `/v1/metadata` | „Stan na …” z opisu zbioru; dla parków „Data aktualizacji” |
+| Mieszkańcy 2023–2025 | API portalu UMK | jw. | z nazwy tabeli (31.12 danego roku) |
+| Przedszkola 2024/25 i 2025/26 | plik XLSX z SIO na dane.gov.pl | rozmiar pliku = `file_size` z API dane.gov.pl, wymagane kolumny w nagłówku, RSPO w każdym wierszu | „Stan na …” z opisu zasobu, rok szkolny z tytułu |
+| Granice dzielnic | MSIP (ArcGIS, `outSR=2180`) | liczba obiektów = `returnCountOnly`, kolejne strony przy `exceededTransferLimit` | MSIP nie podaje daty, zapisujemy datę pobrania |
+
+Każdy plik ma postać `data/raw/<źródło>/<zbiór>__<wersja>.json`, np.
+`um/zlobki-prywatne__stan-2026-07-22.json` albo `sio/przedszkola-2024-25__rok-2024-25.json`.
+Oprócz danych (`data`) plik zawiera adres źródła, datę stanu, rok szkolny, chwilę pobrania
+i opis sprawdzenia kompletności. Pole `last_refresh` z metadanych API nie jest używane, bo
+oznacza chwilę zapytania, a nie wytworzenia danych.
+
+Z plików SIO zapisujemy tylko wiersze z powiatem „m. Kraków” i kolumny: RSPO, nazwę, adres,
+typ placówki, specyfikę, publiczność, liczbę miejsc, oddziałów i dzieci według wieku. Dane
+kontaktowe i organ prowadzący nie są odczytywane. Pobrany plik XLSX nie jest zapisywany na dysku.
+
+
+## Przetwarzanie danych
+
+Po imporcie, w tym samym `./gradlew bootRun`, aplikacja przetwarza surowe zbiory z `data/raw/`
+i zapisuje 5 plików w `data/processed/`. Przetwarzanie nie łączy się z siecią i przy każdym
+uruchomieniu tworzy pliki od nowa. Katalog `data/processed/` nie trafia do repozytorium.
+
+| Plik | Surowe zbiory | Rekord |
+|---|---|---|
+| `przedszkola.json` | przedszkola SIO 2024/25 i 2025/26 | jedna placówka (RSPO) z danymi z każdego roku szkolnego |
+| `zlobki.json` | żłobki samorządowe, prywatne i prowadzone na zlecenie gminy | jeden żłobek z rodzajem (`MUNICIPAL`, `PRIVATE`, `COMMISSIONED_BY_CITY`) |
+| `kluby-dzieciece.json` | kluby dziecięce | jeden klub |
+| `mieszkancy.json` | mieszkańcy 2023–2025 | jedna dzielnica w jednym dniu stanu, z liczbą mieszkańców według wieku |
+| `parki.json` | parki miejskie | jeden park z listą dzielnic |
+
+Każdy plik zawiera rekordy, listę surowych zbiorów, z których powstał, i uwagi do rekordów
+(np. powtórzony wiersz albo kod pocztowy spoza Krakowa). Przetwarzanie wyłącza:
+
+```bash
+./gradlew bootRun --args='--family-districts.preprocessing.run-on-startup=false'
+```
+
+Format plików, zasady czyszczenia danych, budowę kodu i diagramy przepływu opisuje
+[docs/preprocessing.md](docs/preprocessing.md).
+
+
 ## Przypisanie do dzielnic
 
 Pakiet `assignment`. Granice 18 dzielnic pochodzą z MSIP (`outSR=2180`), a współrzędne placówek z geokodera UUG (też EPSG:2180, `x` na wschód, `y` na północ), więc nie trzeba przeliczać układów.
@@ -43,16 +104,15 @@ Pakiet `report`, oddzielony od `assignment`. `ImportSummaryPrinter` dostaje wyni
 
 Park leżący w kilku dzielnicach liczy się w wierszu każdej z nich, dlatego kontrola liczby parków liczy różne parki. Rekordy z importu muszą implementować `HasPlaces` (żłobki i kluby: liczba miejsc) i `ResidentGroup` (mieszkańcy: numer dzielnicy oraz liczba dzieci 0–2 i 3–6, policzona w preprocessingu).
 
-## Uruchomienie podsumowania
+Podsumowanie wypisuje się w tym samym `./gradlew bootRun`, po imporcie i przetwarzaniu. Oprócz
+`data/processed/` potrzebuje:
+
+- `data/uug.json`: wyników geokodowania adresów (UUG) od prowadzącego; placówki w `processed`
+  mają tylko adres, a współrzędne dołączamy z tego pliku,
+- `data/msip/dzielnice.json`: granic dzielnic, pobieranych z MSIP przy pierwszym uruchomieniu.
+
+Mieszkańców bierzemy z najnowszego dnia stanu. Wypisywanie podsumowania wyłącza:
 
 ```bash
-./gradlew bootRun
+./gradlew bootRun --args='--family-districts.summary.enabled=false'
 ```
-
-Aplikacja czyta z katalogu `data/`:
-
-- `data/processed/*.json`: dane po preprocessingu (kluby, żłobki, przedszkola, parki, mieszkańcy),
-- `data/uug.json`: wyniki geokodowania adresów (UUG); placówki w `processed` mają tylko adres, a współrzędne dołączamy z tego pliku,
-- `data/msip/dzielnice.json`: granice dzielnic. Przy pierwszym uruchomieniu są pobierane z MSIP i zapisywane, a kolejne uruchomienia nie łączą się z siecią.
-
-Podsumowanie mieszkańców bierze najnowszy stan z pliku. Wypisywanie przy starcie wyłącza `--family-districts.summary.enabled=false`.

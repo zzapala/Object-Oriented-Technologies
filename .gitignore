@@ -16,6 +16,8 @@ data/raw/
 *.xlsx
 notka.md
 
-# Dane z preprocessingu i pobrane granice dzielnic
+# Wyniki przetwarzania, odtwarzane lokalnie z data/raw/
 data/processed/
+
+# Granice dzielnic pobrane przez podsumowanie
 data/msip/
