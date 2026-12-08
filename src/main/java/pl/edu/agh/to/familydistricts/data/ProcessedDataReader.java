@@ -3,18 +3,22 @@ package pl.edu.agh.to.familydistricts.data;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.ChildcareFacility;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.Kindergarten;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.Park;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.Residents;
+import java.util.function.Function;
+import pl.edu.agh.to.familydistricts.assignment.Located;
+import pl.edu.agh.to.familydistricts.domain.Address;
+import pl.edu.agh.to.familydistricts.domain.ChildrenClub;
+import pl.edu.agh.to.familydistricts.domain.DistrictPopulation;
+import pl.edu.agh.to.familydistricts.domain.Kindergarten;
+import pl.edu.agh.to.familydistricts.domain.Nursery;
+import pl.edu.agh.to.familydistricts.domain.Park;
+import pl.edu.agh.to.familydistricts.preprocessing.ProcessedFile;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Czyta pliki z preprocessingu ({@code kluby-dzieciece.json}, {@code zlobki.json}, {@code
- * przedszkola.json}, {@code parki.json}, {@code mieszkancy.json}) i dołącza współrzędne placówek.
+ * Czyta pliki zapisane przez przetwarzanie ({@code data/processed/}) do rekordów modelu domenowego.
+ * Placówki dostają współrzędne z geokodowania, bo pliki mają tylko adres.
  */
 public final class ProcessedDataReader {
 
@@ -28,41 +32,54 @@ public final class ProcessedDataReader {
     this.geocoder = geocoder;
   }
 
-  public List<ChildcareFacility> clubs() {
-    return records("kluby-dzieciece.json", ChildcareFacility.class).stream()
-        .map(club -> club.withPoint(geocoder.locate(club.address()).orElse(null)))
-        .toList();
+  public List<Located<Kindergarten>> kindergartens() {
+    return located(
+        records(ProcessedFile.PRZEDSZKOLA, Kindergarten.class),
+        Kindergarten::address,
+        k -> "RSPO %s %s".formatted(k.rspo(), k.name()));
   }
 
-  public List<ChildcareFacility> nurseries() {
-    return records("zlobki.json", ChildcareFacility.class).stream()
-        .map(nursery -> nursery.withPoint(geocoder.locate(nursery.address()).orElse(null)))
-        .toList();
+  public List<Located<Nursery>> nurseries() {
+    return located(records(ProcessedFile.ZLOBKI, Nursery.class), Nursery::address, Nursery::name);
   }
 
-  public List<Kindergarten> kindergartens() {
-    return records("przedszkola.json", Kindergarten.class).stream()
-        .map(
-            kindergarten ->
-                kindergarten.withPoint(geocoder.locate(kindergarten.address()).orElse(null)))
-        .toList();
+  public List<Located<ChildrenClub>> clubs() {
+    return located(
+        records(ProcessedFile.KLUBY_DZIECIECE, ChildrenClub.class),
+        ChildrenClub::address,
+        ChildrenClub::name);
   }
 
   public List<Park> parks() {
-    return records("parki.json", Park.class);
+    return records(ProcessedFile.PARKI, Park.class);
   }
 
-  /** Mieszkańcy z najnowszego stanu w pliku. */
-  public List<Residents> latestResidents() {
-    List<Residents> all = records("mieszkancy.json", Residents.class);
-    Optional<Residents> latest = all.stream().max(Comparator.comparing(Residents::stateDate));
-    return latest
-        .map(newest -> all.stream().filter(r -> r.stateDate().equals(newest.stateDate())).toList())
+  /** Mieszkańcy z najnowszego dnia stanu w pliku. */
+  public List<DistrictPopulation> latestResidents() {
+    List<DistrictPopulation> all = records(ProcessedFile.MIESZKANCY, DistrictPopulation.class);
+    return all.stream()
+        .map(DistrictPopulation::stateDate)
+        .max(Comparator.naturalOrder())
+        .map(latest -> all.stream().filter(p -> p.stateDate().equals(latest)).toList())
         .orElse(List.of());
   }
 
-  private <T> List<T> records(String fileName, Class<T> type) {
-    JsonNode records = mapper.readTree(directory.resolve(fileName).toFile()).path("records");
+  private <T> List<Located<T>> located(
+      List<T> records, Function<T, Address> address, Function<T, String> name) {
+    return records.stream()
+        .map(
+            r -> {
+              Address a = address.apply(r);
+              String description =
+                  "%s (%s %s, %s)"
+                      .formatted(name.apply(r), a.street(), a.building(), a.postalCode());
+              return new Located<>(r, description, geocoder.locate(a));
+            })
+        .toList();
+  }
+
+  private <T> List<T> records(ProcessedFile file, Class<T> type) {
+    JsonNode records = mapper.readTree(directory.resolve(file.fileName()).toFile()).path("records");
     JavaType listType = mapper.getTypeFactory().constructCollectionType(List.class, type);
     return mapper.convertValue(records, listType);
   }

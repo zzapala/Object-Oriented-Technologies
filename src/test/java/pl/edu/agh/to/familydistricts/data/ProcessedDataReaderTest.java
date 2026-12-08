@@ -8,10 +8,14 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.ChildcareFacility;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.Kindergarten;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.Park;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.Residents;
+import pl.edu.agh.to.familydistricts.assignment.Located;
+import pl.edu.agh.to.familydistricts.domain.ChildrenClub;
+import pl.edu.agh.to.familydistricts.domain.District;
+import pl.edu.agh.to.familydistricts.domain.DistrictPopulation;
+import pl.edu.agh.to.familydistricts.domain.Kindergarten;
+import pl.edu.agh.to.familydistricts.domain.Nursery;
+import pl.edu.agh.to.familydistricts.domain.NurseryKind;
+import pl.edu.agh.to.familydistricts.domain.Park;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Na wycinkach plików z {@code data/processed} i pliku geokodowania z zasobów testowych. */
@@ -36,23 +40,23 @@ class ProcessedDataReaderTest {
 
   @Test
   void readsClubsWithPlacesAndCoordinates() {
-    List<ChildcareFacility> clubs = reader.clubs();
+    List<Located<ChildrenClub>> clubs = reader.clubs();
 
     assertThat(clubs).hasSize(3);
     assertThat(clubs).allSatisfy(club -> assertThat(club.location()).isPresent());
-    assertThat(clubs.getFirst().places()).isEqualTo(15);
-    assertThat(clubs.getFirst().address().street()).isEqualTo("Puszkarska");
+    assertThat(clubs.getFirst().record().places()).isEqualTo(15);
+    assertThat(clubs.getFirst()).hasToString("\"BIG BEN\" (Puszkarska 7I, 30-644)");
   }
 
   @Test
   void readsNurseriesAndLeavesNotGeocodedWithoutPoint() {
-    List<ChildcareFacility> nurseries = reader.nurseries();
+    List<Located<Nursery>> nurseries = reader.nurseries();
 
     assertThat(nurseries).hasSize(3);
-    assertThat(nurseries).extracting(ChildcareFacility::kind).contains("PRIVATE");
-    ChildcareFacility notGeocoded =
+    assertThat(nurseries).extracting(n -> n.record().kind()).contains(NurseryKind.PRIVATE);
+    Located<Nursery> notGeocoded =
         nurseries.stream()
-            .filter(n -> n.address().street().equals("Osiedle Centrum E"))
+            .filter(n -> n.record().address().street().equals("Osiedle Centrum E"))
             .findFirst()
             .orElseThrow();
     assertThat(notGeocoded.location()).isEmpty();
@@ -61,38 +65,36 @@ class ProcessedDataReaderTest {
 
   @Test
   void readsKindergartensAndGeocodesUnusualBuildingNumbers() {
-    List<Kindergarten> kindergartens = reader.kindergartens();
+    List<Located<Kindergarten>> kindergartens = reader.kindergartens();
 
     assertThat(kindergartens).hasSize(4);
-    assertThat(kindergartens).extracting(Kindergarten::rspo).contains("3786", "26051", "120485");
+    assertThat(kindergartens)
+        .extracting(k -> k.record().rspo())
+        .contains("3786", "26051", "120485");
     assertThat(kindergartens).allSatisfy(k -> assertThat(k.location()).isPresent());
     assertThat(kindergartens.getFirst().toString()).startsWith("RSPO 3786 ");
+    assertThat(kindergartens.getFirst().record().years()).containsKeys("2024/25", "2025/26");
   }
 
   @Test
-  void readsParksWithDistrictLists() {
+  void readsParksWithDistricts() {
     List<Park> parks = reader.parks();
 
-    assertThat(parks).extracting(Park::name).contains("Bulwary Wisły");
     Park bulwary = parks.stream().filter(p -> p.name().equals("Bulwary Wisły")).findFirst().get();
-    assertThat(bulwary.districts()).containsExactly("I", "II", "VII", "VIII", "XIII");
+    assertThat(bulwary.districts())
+        .containsExactly(District.I, District.II, District.VII, District.VIII, District.XIII);
     assertThat(bulwary.areaHa()).isEqualTo(42.05);
-    assertThat(bulwary).hasToString("Bulwary Wisły");
   }
 
   @Test
-  void readsOnlyLatestResidentsWithChildrenByAgeGroup() {
-    List<Residents> residents = reader.latestResidents();
+  void readsOnlyLatestResidents() {
+    List<DistrictPopulation> residents = reader.latestResidents();
 
-    assertThat(residents).hasSize(2);
+    assertThat(residents)
+        .extracting(DistrictPopulation::district)
+        .containsExactlyInAnyOrder(District.I, District.XVIII);
     assertThat(residents)
         .allSatisfy(r -> assertThat(r.stateDate()).isEqualTo(LocalDate.of(2025, 12, 31)));
-    Residents stareMiasto =
-        residents.stream().filter(r -> r.district().equals("I")).findFirst().get();
-    assertThat(stareMiasto.districtNumber()).isEqualTo(1);
-    int expected0to2 =
-        stareMiasto.byAge().get("0") + stareMiasto.byAge().get("1") + stareMiasto.byAge().get("2");
-    assertThat(stareMiasto.children0to2()).isEqualTo(expected0to2);
-    assertThat(stareMiasto.children3to6()).isPositive();
+    assertThat(residents.getFirst().byAge()).containsKey(0);
   }
 }

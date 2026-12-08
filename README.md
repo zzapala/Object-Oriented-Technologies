@@ -14,7 +14,8 @@ Pakiet bazowy: `pl.edu.agh.to.familydistricts`
 | `importer` | Pobieranie zbiorów danych z API, lokalny cache, sprawdzanie kompletności |
 | `preprocessing` | Czyszczenie i ujednolicanie surowych zbiorów, zapis 5 plików wynikowych |
 | `domain` | Model domenowy: dzielnice, placówki, parki, mieszkańcy |
-| `assignment` | Przypisywanie placówek i parków do dzielnic |
+| `assignment` | Przypisywanie placówek i parków do dzielnic (granice MSIP, ray casting) |
+| `data` | Odczyt plików z `data/processed/` i współrzędne adresów z `data/uug.json` |
 | `report` | Podsumowanie importu dla 18 dzielnic |
 
 
@@ -81,28 +82,27 @@ Format plików, zasady czyszczenia danych, budowę kodu i diagramy przepływu op
 Pakiet `assignment`. Granice 18 dzielnic pochodzą z MSIP (`outSR=2180`), a współrzędne placówek z geokodera UUG (też EPSG:2180, `x` na wschód, `y` na północ), więc nie trzeba przeliczać układów.
 
 - **Placówki** (żłobki, kluby dziecięce, przedszkola) przypisujemy po współrzędnych. Przynależność punktu do dzielnicy sprawdza algorytm *ray casting*: z punktu prowadzimy poziomą półprostą w prawo i liczymy przecięcia z krawędziami granicy. Nieparzysta liczba przecięć oznacza punkt wewnątrz. Liczymy po wszystkich pierścieniach granicy naraz (reguła even-odd), więc działa to też dla dzielnic wieloczęściowych i z dziurami. Przed liczeniem krawędzi sprawdzamy prostokąt ograniczający.
-- **Parki** nie mają współrzędnych, tylko listę numerów rzymskich dzielnic (preprocessing wyciąga ją z pola `Dzielnica`, np. `I, II, VII, VIII, XIII`). Park leżący w kilku dzielnicach dzieli powierzchnię **po równo** między nie (np. Bulwary Wisły, 42,05 ha, dają po 8,41 ha dzielnicom I, II, VII, VIII i XIII). Źródło nie podaje geometrii parku, a podział równy zachowuje sumę powierzchni.
-- **Mieszkańcy** mają w danych numer dzielnicy (`Nr_Dzielnicy`).
+- **Parki** nie mają współrzędnych, tylko listę dzielnic (`Park.districts()`, przygotowaną przez przetwarzanie z pola `Dzielnica`, np. `I, II, VII, VIII, XIII`). Park leżący w kilku dzielnicach dzieli powierzchnię **po równo** między nie (np. Bulwary Wisły, 42,05 ha, dają po 8,41 ha dzielnicom I, II, VII, VIII i XIII). Źródło nie podaje geometrii parku, a podział równy zachowuje sumę powierzchni.
+- **Mieszkańcy** mają dzielnicę w danych (`DistrictPopulation.district()`), więc nie wymagają przypisania.
 
-Rekordy, których nie da się przypisać, nie są przyciągane do najbliższej dzielnicy. Trafiają do raportu z podkategorią i szczegółem:
+Placówki, których nie da się przypisać, nie są przyciągane do najbliższej dzielnicy. Trafiają do raportu z podkategorią i szczegółem:
 
 | Podkategoria | Kiedy |
 |---|---|
 | `NO_COORDINATES` | adres nie został zgeokodowany (brak punktu) |
 | `OUTSIDE_DISTRICTS` | punkt leży poza granicami wszystkich 18 dzielnic |
-| `UNKNOWN_DISTRICT` | pole z dzielnicą (parki, mieszkańcy) nie wskazuje żadnej z 18 dzielnic |
 
-Suma rekordów przypisanych i nieprzypisanych zawsze równa się liczbie rekordów wejściowych.
+Suma placówek przypisanych i nieprzypisanych zawsze równa się liczbie placówek wejściowych.
 
 ## Podsumowanie importu
 
 Pakiet `report`, oddzielony od `assignment`. `ImportSummaryPrinter` dostaje wyniki przypisania i wypisuje w terminalu:
 
 - wiersz dla każdej z 18 dzielnic: przedszkola, żłobki, kluby, miejsca w żłobkach i klubach, parki i ich powierzchnia, dzieci 0–2 i 3–6, a pod nimi wiersz zbiorczy,
-- rekordy nieprzypisane z każdego zbioru, w podkategoriach i z listą rekordów,
+- placówki nieprzypisane z każdego zbioru, w podkategoriach i z listą placówek,
 - kontrolę: w dzielnicach + nieprzypisane = zaimportowane.
 
-Park leżący w kilku dzielnicach liczy się w wierszu każdej z nich, dlatego kontrola liczby parków liczy różne parki. Rekordy z importu muszą implementować `HasPlaces` (żłobki i kluby: liczba miejsc) i `ResidentGroup` (mieszkańcy: numer dzielnicy oraz liczba dzieci 0–2 i 3–6, policzona w preprocessingu).
+Park leżący w kilku dzielnicach liczy się w wierszu każdej z nich, dlatego kontrola liczby parków liczy różne parki. Dzieci 0–2 i 3–6 to suma `DistrictPopulation.byAge()` z najnowszego dnia stanu (wiek liczy przetwarzanie).
 
 Podsumowanie wypisuje się w tym samym `./gradlew bootRun`, po imporcie i przetwarzaniu. Granice
 dzielnic bierze z cache importu (`data/raw/msip/`), rekordy z `data/processed/`, a współrzędne

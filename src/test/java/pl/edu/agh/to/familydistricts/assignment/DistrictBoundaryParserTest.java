@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import pl.edu.agh.to.familydistricts.domain.District;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -12,15 +13,13 @@ import tools.jackson.databind.node.ObjectNode;
 class DistrictBoundaryParserTest {
 
   @Test
-  void parsesAllEighteenDistrictsSortedByNumber() {
-    List<District> districts = TestDistricts.districts();
+  void parsesAllEighteenDistrictsInOrder() {
+    List<DistrictBoundary> boundaries = TestDistricts.boundaries();
 
-    assertThat(districts).hasSize(18);
-    assertThat(districts).extracting(District::number).containsExactly(rangeOneToEighteen());
-    assertThat(districts.getFirst().romanNumber()).isEqualTo("I");
-    assertThat(districts.getFirst().name()).isEqualTo("Stare Miasto");
-    assertThat(districts.getLast().toString()).isEqualTo("XVIII Nowa Huta");
-    assertThat(districts).allSatisfy(d -> assertThat(d.boundary().rings()).isNotEmpty());
+    assertThat(boundaries)
+        .extracting(DistrictBoundary::district)
+        .containsExactly(District.values());
+    assertThat(boundaries).allSatisfy(b -> assertThat(b.boundary().rings()).isNotEmpty());
   }
 
   @Test
@@ -58,13 +57,5 @@ class DistrictBoundaryParserTest {
 
     assertThatThrownBy(() -> DistrictBoundaryParser.parse(notArray))
         .isInstanceOf(IllegalArgumentException.class);
-  }
-
-  private static Integer[] rangeOneToEighteen() {
-    Integer[] numbers = new Integer[18];
-    for (int i = 0; i < 18; i++) {
-      numbers[i] = i + 1;
-    }
-    return numbers;
   }
 }

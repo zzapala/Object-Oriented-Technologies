@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import pl.edu.agh.to.familydistricts.assignment.Point;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.Address;
+import pl.edu.agh.to.familydistricts.domain.Address;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 

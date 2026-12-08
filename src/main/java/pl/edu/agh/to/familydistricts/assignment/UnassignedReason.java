@@ -1,10 +1,9 @@
 package pl.edu.agh.to.familydistricts.assignment;
 
-/** Podkategoria rekordu, którego nie udało się przypisać do dzielnicy. */
+/** Podkategoria placówki, której nie udało się przypisać do dzielnicy. */
 public enum UnassignedReason {
   NO_COORDINATES("brak współrzędnych (adres nie został zgeokodowany)"),
-  OUTSIDE_DISTRICTS("punkt poza granicami wszystkich 18 dzielnic"),
-  UNKNOWN_DISTRICT("nieznany numer lub nazwa dzielnicy w danych źródłowych");
+  OUTSIDE_DISTRICTS("punkt poza granicami wszystkich 18 dzielnic");
 
   private final String description;
 

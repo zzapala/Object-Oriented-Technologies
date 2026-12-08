@@ -5,18 +5,11 @@
                         "sourceUrl":  "https://api.um.krakow.pl/opendata-srodowisko-parki-miejskie/v1/parki-miejskie-powierzchnia?$first=100000",
                         "stateDate":  "2026-10-26",
                         "schoolYear":  null
-                    },
-                    {
-                        "dataset":  "PARKI_KIESZONKOWE",
-                        "sourceUrl":  "https://api.um.krakow.pl/opendata-srodowisko-parki-kieszonkowe/v1/parki-kieszonkowe-powierzchnia?$first=100000",
-                        "stateDate":  "2026-10-26",
-                        "schoolYear":  null
                     }
                 ],
     "records":  [
                     {
                         "name":  "Błonia Krakowskie",
-                        "kind":  "CITY_PARK",
                         "type":  "COMMONS",
                         "districts":  [
                                           "VII"
@@ -25,7 +18,6 @@
                     },
                     {
                         "name":  "Bulwary Wisły",
-                        "kind":  "CITY_PARK",
                         "type":  "PARK",
                         "districts":  [
                                           "I",
@@ -38,7 +30,6 @@
                     },
                     {
                         "name":  "Fort Batowice",
-                        "kind":  "CITY_PARK",
                         "type":  "FORT_PARK",
                         "districts":  [
                                           "XV"

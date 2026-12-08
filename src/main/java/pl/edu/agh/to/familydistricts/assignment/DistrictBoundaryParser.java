@@ -3,46 +3,44 @@ package pl.edu.agh.to.familydistricts.assignment;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import pl.edu.agh.to.familydistricts.domain.District;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Zamienia obiekty ({@code features}) warstwy dzielnic z MSIP na listę {@link District}. Oczekuje
- * atrybutów {@code id_dzielni}, {@code nr_dzielni}, {@code nazwa} i geometrii {@code rings} w
- * EPSG:2180.
+ * Zamienia obiekty ({@code features}) warstwy dzielnic z MSIP na granice dzielnic. Oczekuje
+ * atrybutów {@code id_dzielni} i {@code nr_dzielni} oraz geometrii {@code rings} w EPSG:2180.
  */
 public final class DistrictBoundaryParser {
-
-  public static final int DISTRICT_COUNT = 18;
 
   private DistrictBoundaryParser() {}
 
   /**
    * @param features tablica {@code features}, np. {@code DatasetSnapshot.data()} zbioru dzielnic
-   * @return dzielnice posortowane po numerze
+   * @return granice wszystkich 18 dzielnic, w kolejności numerów
    */
-  public static List<District> parse(JsonNode features) {
+  public static List<DistrictBoundary> parse(JsonNode features) {
     if (!features.isArray()) {
       throw new IllegalArgumentException("Oczekiwano tablicy obiektów warstwy dzielnic");
     }
-    List<District> districts = new ArrayList<>();
+    List<DistrictBoundary> boundaries = new ArrayList<>();
     for (JsonNode feature : features) {
-      districts.add(parseFeature(feature));
+      boundaries.add(parseFeature(feature));
     }
-    validate(districts);
-    districts.sort(Comparator.comparingInt(District::number));
-    return List.copyOf(districts);
+    validate(boundaries);
+    boundaries.sort(Comparator.comparing(DistrictBoundary::district));
+    return List.copyOf(boundaries);
   }
 
-  private static District parseFeature(JsonNode feature) {
+  private static DistrictBoundary parseFeature(JsonNode feature) {
     JsonNode attributes = feature.path("attributes");
-    int number = attributes.path("id_dzielni").asInt(-1);
+    District district = District.fromNumber(attributes.path("id_dzielni").asInt(-1));
     String roman = attributes.path("nr_dzielni").asString("").strip();
-    String name = attributes.path("nazwa").asString("").strip();
-    if (RomanNumeral.toInt(roman) != number) {
+    if (!district.name().equals(roman)) {
       throw new IllegalArgumentException(
-          "Niezgodny numer dzielnicy: id_dzielni=%d, nr_dzielni=%s".formatted(number, roman));
+          "Niezgodny numer dzielnicy: id_dzielni=%d, nr_dzielni=%s"
+              .formatted(district.number(), roman));
     }
-    return new District(number, roman, name, parseRings(feature.path("geometry").path("rings")));
+    return new DistrictBoundary(district, parseRings(feature.path("geometry").path("rings")));
   }
 
   private static Polygon parseRings(JsonNode ringsNode) {
@@ -57,12 +55,13 @@ public final class DistrictBoundaryParser {
     return new Polygon(rings);
   }
 
-  private static void validate(List<District> districts) {
-    long distinctNumbers = districts.stream().mapToInt(District::number).distinct().count();
-    if (districts.size() != DISTRICT_COUNT || distinctNumbers != DISTRICT_COUNT) {
+  private static void validate(List<DistrictBoundary> boundaries) {
+    long distinct = boundaries.stream().map(DistrictBoundary::district).distinct().count();
+    int expected = District.values().length;
+    if (boundaries.size() != expected || distinct != expected) {
       throw new IllegalArgumentException(
-          "Oczekiwano %d różnych dzielnic, jest %d (różnych numerów: %d)"
-              .formatted(DISTRICT_COUNT, districts.size(), distinctNumbers));
+          "Oczekiwano %d różnych dzielnic, jest %d (różnych: %d)"
+              .formatted(expected, boundaries.size(), distinct));
     }
   }
 }

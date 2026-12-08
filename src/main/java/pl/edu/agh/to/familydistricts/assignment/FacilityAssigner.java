@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import pl.edu.agh.to.familydistricts.domain.District;
 
 /** Przypisuje placówki do dzielnic na podstawie współrzędnych. */
 public final class FacilityAssigner {
@@ -14,10 +15,10 @@ public final class FacilityAssigner {
     this.locator = locator;
   }
 
-  public <T extends Locatable> AssignmentResult<T> assign(List<T> records) {
-    Map<District, List<T>> assigned = AssignmentResult.emptyBuckets(locator.districts());
-    List<Unassigned<T>> unassigned = new ArrayList<>();
-    for (T facility : records) {
+  public <T> AssignmentResult<Located<T>> assign(List<Located<T>> facilities) {
+    Map<District, List<Located<T>>> assigned = AssignmentResult.emptyBuckets();
+    List<Unassigned<Located<T>>> unassigned = new ArrayList<>();
+    for (Located<T> facility : facilities) {
       Optional<Point> location = facility.location();
       if (location.isEmpty()) {
         unassigned.add(new Unassigned<>(facility, UnassignedReason.NO_COORDINATES, "brak punktu"));

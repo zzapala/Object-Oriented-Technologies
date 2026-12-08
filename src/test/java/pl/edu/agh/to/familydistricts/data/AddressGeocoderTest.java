@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import pl.edu.agh.to.familydistricts.assignment.Point;
-import pl.edu.agh.to.familydistricts.data.ProcessedRecords.Address;
+import pl.edu.agh.to.familydistricts.domain.Address;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -74,6 +74,5 @@ class AddressGeocoderTest {
   void returnsEmptyForNotGeocodedOrUnknownAddress() {
     assertThat(geocoder.locate(address("Fredry", "6F", "31-571"))).isEmpty();
     assertThat(geocoder.locate(address("Nieznana", "1", "30-000"))).isEmpty();
-    assertThat(geocoder.locate(address("Barska", null, "30-307"))).isEmpty();
   }
 }

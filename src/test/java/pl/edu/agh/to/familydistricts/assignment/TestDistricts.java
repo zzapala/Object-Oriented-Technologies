@@ -12,23 +12,19 @@ public final class TestDistricts {
 
   public static final JsonMapper MAPPER = JsonMapper.builder().build();
 
-  private static List<District> districts;
+  private static List<DistrictBoundary> boundaries;
 
   private TestDistricts() {}
 
-  public static synchronized List<District> districts() {
-    if (districts == null) {
-      districts = DistrictBoundaryParser.parse(msipFeatures());
+  public static synchronized List<DistrictBoundary> boundaries() {
+    if (boundaries == null) {
+      boundaries = DistrictBoundaryParser.parse(msipFeatures());
     }
-    return districts;
+    return boundaries;
   }
 
   public static DistrictLocator locator() {
-    return new DistrictLocator(districts());
-  }
-
-  public static District district(int number) {
-    return districts().get(number - 1);
+    return new DistrictLocator(boundaries());
   }
 
   public static JsonNode msipFeatures() {

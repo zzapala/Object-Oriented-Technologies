@@ -6,12 +6,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import pl.edu.agh.to.familydistricts.assignment.District;
+import pl.edu.agh.to.familydistricts.assignment.DistrictBoundary;
 import pl.edu.agh.to.familydistricts.assignment.DistrictBoundaryParser;
 import pl.edu.agh.to.familydistricts.assignment.DistrictLocator;
 import pl.edu.agh.to.familydistricts.assignment.FacilityAssigner;
-import pl.edu.agh.to.familydistricts.assignment.ParkAssigner;
-import pl.edu.agh.to.familydistricts.assignment.ResidentDistrictMapper;
+import pl.edu.agh.to.familydistricts.assignment.ParkAssignment;
 import pl.edu.agh.to.familydistricts.data.AddressGeocoder;
 import pl.edu.agh.to.familydistricts.data.ProcessedDataReader;
 import pl.edu.agh.to.familydistricts.importer.Dataset;
@@ -58,11 +57,11 @@ public class SummaryRunner implements CommandLineRunner {
             facilities.assign(data.kindergartens()),
             facilities.assign(data.nurseries()),
             facilities.assign(data.clubs()),
-            new ParkAssigner(locator).assign(data.parks()),
-            new ResidentDistrictMapper(locator).assign(data.latestResidents()));
+            ParkAssignment.of(data.parks()),
+            data.latestResidents());
   }
 
-  private List<District> districts() {
+  private List<DistrictBoundary> districts() {
     return rawDataStore
         .load(Dataset.DZIELNICE)
         .map(snapshot -> DistrictBoundaryParser.parse(snapshot.data()))
