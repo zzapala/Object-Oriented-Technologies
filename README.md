@@ -32,3 +32,13 @@ Rekordy, których nie da się przypisać, nie są przyciągane do najbliższej d
 | `UNKNOWN_DISTRICT` | pole z dzielnicą (parki, mieszkańcy) nie wskazuje żadnej z 18 dzielnic |
 
 Suma rekordów przypisanych i nieprzypisanych zawsze równa się liczbie rekordów wejściowych.
+
+## Podsumowanie importu
+
+Pakiet `report`, oddzielony od `assignment`. `ImportSummaryPrinter` dostaje wyniki przypisania i wypisuje w terminalu:
+
+- wiersz dla każdej z 18 dzielnic: przedszkola, żłobki, kluby, miejsca w żłobkach i klubach, parki i ich powierzchnia, dzieci 0–2 i 3–6, a pod nimi wiersz zbiorczy,
+- rekordy nieprzypisane z każdego zbioru, w podkategoriach i z listą rekordów,
+- kontrolę: w dzielnicach + nieprzypisane = zaimportowane.
+
+Park leżący w kilku dzielnicach liczy się w wierszu każdej z nich, dlatego kontrola liczby parków liczy różne parki. Rekordy z importu muszą implementować `HasPlaces` (żłobki i kluby: liczba miejsc) i `ResidentGroup` (mieszkańcy: numer dzielnicy oraz liczba dzieci 0–2 i 3–6, policzona w preprocessingu).
