@@ -55,8 +55,9 @@ Kodów pocztowych nie poprawiamy. Kod spoza Krakowa (inny niż 30-xxx i 31-xxx) 
   na tym etapie.
 
 Wiersz, którego nie da się odczytać (brak wymaganej wartości, nieznany typ, nieznana dzielnica),
-jest pomijany z uwagą, a reszta zbioru przetwarza się dalej. Przetwarzanie przerywa się tylko
-wtedy, gdy brakuje całego surowego zbioru. Wtedy trzeba najpierw uruchomić import.
+jest pomijany z uwagą, a reszta zbioru przetwarza się dalej. Przetwarzanie przerywa się tylko przy
+problemie z całym zbiorem: gdy brakuje surowego pliku (trzeba najpierw uruchomić import) albo gdy
+zbiór nie ma daty stanu lub roku szkolnego, potrzebnych do jego przetworzenia.
 
 ## Budowa kodu
 

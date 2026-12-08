@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +17,6 @@ import pl.edu.agh.to.familydistricts.domain.ParkType;
 import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
 import pl.edu.agh.to.familydistricts.preprocessing.Issue;
-import pl.edu.agh.to.familydistricts.preprocessing.Issues;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedDataset;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedFile;
 import tools.jackson.databind.json.JsonMapper;
@@ -148,10 +148,24 @@ class ParkPreprocessorTest {
 
   @Test
   void parsesDistrictListWithoutNames() {
-    Issues issues = new Issues();
+    List<String> notes = new ArrayList<>();
 
-    assertThat(ParkPreprocessor.districts(" XV , xvi", "Park", issues))
+    assertThat(ParkPreprocessor.districts(" XV , xvi", notes))
         .containsExactly(District.XV, District.XVI);
+    assertThat(notes).isEmpty();
+  }
+
+  @Test
+  void skippedParkLeavesNoNoteAboutDistrictName() {
+    ProcessedDataset<Park> result =
+        preprocessor.process(List.of(parks(row("Park", "Park", "XII Bieżanów, XIX", 1.0))));
+
+    assertThat(result.records()).isEmpty();
+    assertThat(result.issues())
+        .singleElement()
+        .extracting(Issue::description)
+        .asString()
+        .startsWith("pominięto wiersz");
   }
 
   private static ObjectNode row(String name, String type, String districts, Double area) {

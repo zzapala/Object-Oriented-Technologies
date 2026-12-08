@@ -23,9 +23,7 @@ public class PreprocessingService {
     this.store = store;
     this.writer = writer;
     this.preprocessors =
-        preprocessors.stream()
-            .sorted(Comparator.comparing(preprocessor -> preprocessor.output()))
-            .toList();
+        preprocessors.stream().sorted(Comparator.comparing(DatasetPreprocessor::output)).toList();
   }
 
   public List<PreprocessingResult> preprocessAll() {

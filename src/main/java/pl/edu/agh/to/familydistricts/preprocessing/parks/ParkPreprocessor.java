@@ -74,17 +74,28 @@ public class ParkPreprocessor implements DatasetPreprocessor<Park> {
         issues.sortedBy(PolishCollation.ORDER));
   }
 
+  /**
+   * Uwagi o nazwach dzielnic trafiają do {@code issues} dopiero wtedy, gdy cały wiersz jest
+   * poprawny.
+   */
   private static Park parse(RawRow row, Columns columns, String label, Issues issues) {
-    return new Park(
-        AddressNormalizer.clean(row.requiredText(columns.name())),
-        columns.kind(),
-        ParkType.fromSourceLabel(row.requiredText(columns.type())),
-        districts(row.requiredText(columns.district()), label, issues),
-        row.requiredDouble(columns.area()));
+    List<String> notes = new ArrayList<>();
+    Park park =
+        new Park(
+            AddressNormalizer.clean(row.requiredText(columns.name())),
+            columns.kind(),
+            ParkType.fromSourceLabel(row.requiredText(columns.type())),
+            districts(row.requiredText(columns.district()), notes),
+            row.requiredDouble(columns.area()));
+    notes.forEach(note -> issues.add(label, note));
+    return park;
   }
 
-  /** Lista dzielnic z kolumny z dzielnicą, np. {@code "I, II, VII"}. */
-  static List<District> districts(String value, String label, Issues issues) {
+  /**
+   * Lista dzielnic z kolumny z dzielnicą, np. {@code "I, II, VII"}. Nazwy niepasujące do numeru
+   * dopisuje do {@code notes}.
+   */
+  static List<District> districts(String value, List<String> notes) {
     List<District> districts = new ArrayList<>();
     for (String part : value.split(",")) {
       Matcher matcher = DISTRICT_PART.matcher(part.strip());
@@ -94,8 +105,7 @@ public class ParkPreprocessor implements DatasetPreprocessor<Park> {
       District district = District.fromRoman(matcher.group(1));
       String districtName = matcher.group(2);
       if (!districtName.isEmpty() && !district.matchesLabel(part)) {
-        issues.add(
-            label,
+        notes.add(
             "nazwa „%s” nie pasuje do dzielnicy %s (%s); przyjęto numer"
                 .formatted(part.strip(), district, district.districtName()));
       }
