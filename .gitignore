@@ -15,3 +15,7 @@ out/
 data/raw/
 *.xlsx
 notka.md
+
+# Dane z preprocessingu i pobrane granice dzielnic
+data/processed/
+data/msip/
