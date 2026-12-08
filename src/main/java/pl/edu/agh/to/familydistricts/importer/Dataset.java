@@ -24,6 +24,11 @@ public enum Dataset {
           "opendata-srodowisko-parki-miejskie",
           "parki-miejskie-powierzchnia",
           "parki-miejskie-w-krakowie")),
+  PARKI_KIESZONKOWE(
+      new PortalTable(
+          "opendata-srodowisko-parki-kieszonkowe",
+          "parki-kieszonkowe-powierzchnia",
+          "parki-kieszonkowe-w-krakowie")),
   MIESZKANCY_2023(residents("31-12-2023")),
   MIESZKANCY_2024(residents("31-12-2024")),
   MIESZKANCY_2025(residents("31-12-2025")),
