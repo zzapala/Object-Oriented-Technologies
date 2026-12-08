@@ -25,7 +25,7 @@ class ImportSummaryPrinterTest {
   private record Nursery(String name, Optional<Point> location, int places)
       implements Locatable, HasPlaces {}
 
-  private record Park(String name, String districtsDescription, double areaHa)
+  private record Park(String name, List<String> districts, double areaHa)
       implements MultiDistrictArea {}
 
   private record Children(int districtNumber, int children0to2, int children3to6)
@@ -63,9 +63,9 @@ class ImportSummaryPrinterTest {
             new ParkAssigner(locator)
                 .assign(
                     List.of(
-                        new Park("Bulwary Wisły", "I, II, VII, VIII, XIII", 42.05),
-                        new Park("Park Ratuszowy", "XVIII Nowa Huta", 3.5),
-                        new Park("Bez dzielnicy", "brak", 1.25))),
+                        new Park("Bulwary Wisły", List.of("I", "II", "VII", "VIII", "XIII"), 42.05),
+                        new Park("Park Ratuszowy", List.of("XVIII"), 3.5),
+                        new Park("Bez dzielnicy", List.of("brak"), 1.25))),
             new ResidentDistrictMapper(locator)
                 .assign(
                     List.of(
@@ -113,7 +113,7 @@ class ImportSummaryPrinterTest {
         .contains("  przedszkola: 1 (brak współrzędnych (adres nie został zgeokodowany): 1)")
         .contains("  żłobki: 1 (punkt poza granicami wszystkich 18 dzielnic: 1)")
         .contains("  parki: 1 (nieznany numer lub nazwa dzielnicy w danych źródłowych: 1)")
-        .contains("pole dzielnicy: \"brak\"")
+        .contains("dzielnice: [brak]")
         .contains("  mieszkańcy: 1");
     assertThat(line("  kluby dziecięce:")).isEqualTo("  kluby dziecięce: 0");
   }

@@ -6,23 +6,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * Przypisuje parki do dzielnic na podstawie pola z numerami rzymskimi. Nazwy dzielnic w tym polu
- * bywają niespójne (np. {@code "Bieżanów - Prokocim"} albo samo {@code "Bieżanów"}), dlatego liczy
- * się tylko numer.
+ * Przypisuje parki do dzielnic na podstawie listy numerów rzymskich.
  *
  * <p>Park leżący w kilku dzielnicach dzieli powierzchnię po równo między nie. Źródło nie podaje
  * geometrii parku, więc nie da się policzyć rzeczywistego podziału, a podział równy zachowuje sumę
  * powierzchni.
  */
 public final class ParkAssigner {
-
-  /** Numer rzymski na początku pola albo po przecinku, np. {@code "VII Zwierzyniec"}. */
-  private static final Pattern DISTRICT_NUMBER =
-      Pattern.compile("(?:^|,)\\s*([IVXLCDM]+)(?=\\s|,|$)");
 
   private final DistrictLocator locator;
 
@@ -34,14 +26,11 @@ public final class ParkAssigner {
     Map<District, List<ParkShare<P>>> shares = AssignmentResult.emptyBuckets(locator.districts());
     List<Unassigned<P>> unassigned = new ArrayList<>();
     for (P park : parks) {
-      String description = Optional.ofNullable(park.districtsDescription()).orElse("");
-      Optional<List<District>> districts = parseDistricts(description);
+      List<String> numbers = Optional.ofNullable(park.districts()).orElse(List.of());
+      Optional<List<District>> districts = toDistricts(numbers);
       if (districts.isEmpty()) {
         unassigned.add(
-            new Unassigned<>(
-                park,
-                UnassignedReason.UNKNOWN_DISTRICT,
-                "pole dzielnicy: \"" + description + "\""));
+            new Unassigned<>(park, UnassignedReason.UNKNOWN_DISTRICT, "dzielnice: " + numbers));
         continue;
       }
       List<District> parkDistricts = districts.get();
@@ -52,12 +41,11 @@ public final class ParkAssigner {
     return new ParkAssignment<>(shares, unassigned);
   }
 
-  /** Dzielnice z pola; puste, gdy nie ma żadnego numeru albo któryś numer nie istnieje. */
-  Optional<List<District>> parseDistricts(String description) {
+  /** Dzielnice z listy; puste, gdy lista jest pusta albo któryś numer nie istnieje. */
+  private Optional<List<District>> toDistricts(List<String> numbers) {
     SequencedSet<District> districts = new LinkedHashSet<>();
-    Matcher matcher = DISTRICT_NUMBER.matcher(description);
-    while (matcher.find()) {
-      Optional<District> district = toDistrict(matcher.group(1));
+    for (String roman : numbers) {
+      Optional<District> district = toDistrict(roman);
       if (district.isEmpty()) {
         return Optional.empty();
       }

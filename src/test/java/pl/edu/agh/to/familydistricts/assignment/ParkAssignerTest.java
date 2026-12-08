@@ -4,18 +4,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class ParkAssignerTest {
 
-  private record Park(String name, String districtsDescription, double areaHa)
+  private record Park(String name, List<String> districts, double areaHa)
       implements MultiDistrictArea {}
 
-  private static final Park BLONIA = new Park("Błonia Krakowskie", "VII Zwierzyniec", 41.72);
-  private static final Park BULWARY = new Park("Bulwary Wisły", "I, II, VII, VIII, XIII", 42.05);
+  private static final Park BLONIA = new Park("Błonia Krakowskie", List.of("VII"), 41.72);
+  private static final Park BULWARY =
+      new Park("Bulwary Wisły", List.of("I", "II", "VII", "VIII", "XIII"), 42.05);
 
   private final ParkAssigner assigner = new ParkAssigner(TestDistricts.locator());
 
@@ -41,30 +42,23 @@ class ParkAssignerTest {
     assertThat(result.assignedParkCount()).isEqualTo(1);
   }
 
-  @ParameterizedTest
-  @CsvSource({
-    "XII Bieżanów - Prokocim, 12",
-    "XII Bieżanów, 12",
-    "IX Łagiewniki - Borek Fałęcki, 9",
-    "' XVIII Nowa Huta ', 18",
-  })
-  void readsDistrictFromRomanNumberIgnoringName(String description, int district) {
-    assertThat(assigner.parseDistricts(description))
-        .hasValueSatisfying(
-            districts ->
-                assertThat(districts).extracting(District::number).containsExactly(district));
-  }
-
   @Test
   void ignoresDuplicatedDistrict() {
-    assertThat(assigner.parseDistricts("I, I Stare Miasto"))
-        .hasValueSatisfying(districts -> assertThat(districts).hasSize(1));
+    ParkAssignment<Park> result = assigner.assign(List.of(new Park("p", List.of("I", "I"), 2.0)));
+
+    assertThat(result.in(TestDistricts.district(1)))
+        .singleElement()
+        .satisfies(share -> assertThat(share.areaHa()).isEqualTo(2.0));
+  }
+
+  static Stream<List<String>> unknownDistricts() {
+    return Stream.of(List.of(), List.of("XIX"), List.of("I", "XX"), List.of("Zwierzyniec"));
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", "Zwierzyniec", "XIX Nowa", "I, XX"})
-  void reportsParkWithUnknownDistrict(String description) {
-    Park park = new Park("park", description, 1.0);
+  @MethodSource("unknownDistricts")
+  void reportsParkWithUnknownDistrict(List<String> districts) {
+    Park park = new Park("park", districts, 1.0);
 
     ParkAssignment<Park> result = assigner.assign(List.of(park, BLONIA));
 
@@ -74,13 +68,13 @@ class ParkAssignerTest {
             u -> {
               assertThat(u.record()).isEqualTo(park);
               assertThat(u.reason()).isEqualTo(UnassignedReason.UNKNOWN_DISTRICT);
-              assertThat(u.detail()).contains(description);
+              assertThat(u.detail()).contains(districts.toString());
             });
     assertThat(result.total()).isEqualTo(2);
   }
 
   @Test
-  void reportsParkWithoutDistrictField() {
+  void reportsParkWithoutDistricts() {
     ParkAssignment<Park> result = assigner.assign(List.of(new Park("park", null, 1.0)));
 
     assertThat(result.unassigned()).hasSize(1);

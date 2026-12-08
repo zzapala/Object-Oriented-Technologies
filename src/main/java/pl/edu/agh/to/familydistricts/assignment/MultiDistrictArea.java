@@ -1,13 +1,12 @@
 package pl.edu.agh.to.familydistricts.assignment;
 
-/**
- * Obszar opisany listą dzielnic zamiast współrzędnych, np. park z pola {@code Dzielnica}: {@code
- * "VII Zwierzyniec"} albo {@code "I, II, VII, VIII, XIII"}.
- */
+import java.util.List;
+
+/** Obszar opisany listą dzielnic zamiast współrzędnych, np. park leżący w kilku dzielnicach. */
 public interface MultiDistrictArea {
 
-  /** Wartość pola z dzielnicami, tak jak w danych źródłowych. */
-  String districtsDescription();
+  /** Numery rzymskie dzielnic, np. {@code ["I", "II", "VII"]}. */
+  List<String> districts();
 
   /** Powierzchnia w hektarach. */
   double areaHa();
