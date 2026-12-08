@@ -114,5 +114,5 @@ Podsumowanie wypisuje się w tym samym `./gradlew bootRun`, po imporcie i przetw
 Mieszkańców bierzemy z najnowszego dnia stanu. Wypisywanie podsumowania wyłącza:
 
 ```bash
-./gradlew bootRun --args='--family-districts.summary.enabled=false'
+./gradlew bootRun --args='--family-districts.summary.run-on-startup=false'
 ```

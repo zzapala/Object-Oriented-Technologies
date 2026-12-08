@@ -3,6 +3,7 @@ package pl.edu.agh.to.familydistricts;
 import java.nio.file.Path;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import pl.edu.agh.to.familydistricts.assignment.DistrictLocator;
 import pl.edu.agh.to.familydistricts.assignment.FacilityAssigner;
@@ -16,11 +17,13 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Przy starcie aplikacji wczytuje dane z {@code data/}, przypisuje je do dzielnic i wypisuje
- * podsumowanie.
+ * podsumowanie. Uruchamia się po {@code ImportRunner} ({@code @Order(1)}) i {@code
+ * PreprocessingRunner} ({@code @Order(2)}), żeby pliki w {@code data/processed/} już istniały.
  */
 @Component
+@Order(3)
 @ConditionalOnProperty(
-    name = "family-districts.summary.enabled",
+    name = "family-districts.summary.run-on-startup",
     havingValue = "true",
     matchIfMissing = true)
 public class SummaryRunner implements CommandLineRunner {

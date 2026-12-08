@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
     properties = {
       "family-districts.import.run-on-startup=false",
       "family-districts.preprocessing.run-on-startup=false",
-      "family-districts.summary.enabled=false"
+      "family-districts.summary.run-on-startup=false"
     })
 class FamilyDistrictsApplicationTests {
 
