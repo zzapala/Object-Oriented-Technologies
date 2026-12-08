@@ -1,0 +1,63 @@
+{
+    "sources":  [
+                    {
+                        "dataset":  "ZLOBKI_SAMORZADOWE",
+                        "sourceUrl":  "https://api.um.krakow.pl/opendata-zdrowie-zlobki-samorzadowe/v1/zlobki-samorzadowe?$first=100000",
+                        "stateDate":  "2026-10-19",
+                        "schoolYear":  null
+                    },
+                    {
+                        "dataset":  "ZLOBKI_PRYWATNE",
+                        "sourceUrl":  "https://api.um.krakow.pl/opendata-zdrowie-zlobki-prywatne/v1/zlobki-prywatne?$first=100000",
+                        "stateDate":  "2026-07-22",
+                        "schoolYear":  null
+                    },
+                    {
+                        "dataset":  "ZLOBKI_NA_ZLECENIE_GMINY",
+                        "sourceUrl":  "https://api.um.krakow.pl/opendata-zdrowie-zlobki-gmk/v1/zlobki-zlecenie-gmk?$first=100000",
+                        "stateDate":  "2026-07-22",
+                        "schoolYear":  null
+                    }
+                ],
+    "records":  [
+                    {
+                        "name":  "\"Baby Yoda\"",
+                        "kind":  "PRIVATE",
+                        "address":  {
+                                        "street":  "Jerozolimska",
+                                        "building":  "2A",
+                                        "unit":  "LU2",
+                                        "postalCode":  "30-555",
+                                        "city":  "Kraków"
+                                    },
+                        "places":  40
+                    },
+                    {
+                        "name":  "\"Baby Yoda\"",
+                        "kind":  "PRIVATE",
+                        "address":  {
+                                        "street":  "Józefa Wybickiego",
+                                        "building":  "5A",
+                                        "unit":  "2",
+                                        "postalCode":  "31-261",
+                                        "city":  "Kraków"
+                                    },
+                        "places":  40
+                    },
+                    {
+                        "name":  "Niepubliczny Żłobek \"Ence Pence\"",
+                        "kind":  "PRIVATE",
+                        "address":  {
+                                        "street":  "Osiedle Centrum E",
+                                        "building":  "14",
+                                        "unit":  "LU2",
+                                        "postalCode":  "31-934",
+                                        "city":  "Kraków"
+                                    },
+                        "places":  20
+                    }
+                ],
+    "issues":  [
+
+               ]
+}
