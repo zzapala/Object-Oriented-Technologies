@@ -18,6 +18,3 @@ notka.md
 
 # Wyniki przetwarzania, odtwarzane lokalnie z data/raw/
 data/processed/
-
-# Granice dzielnic pobrane przez podsumowanie
-data/msip/

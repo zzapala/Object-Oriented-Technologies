@@ -104,12 +104,10 @@ Pakiet `report`, oddzielony od `assignment`. `ImportSummaryPrinter` dostaje wyni
 
 Park leżący w kilku dzielnicach liczy się w wierszu każdej z nich, dlatego kontrola liczby parków liczy różne parki. Rekordy z importu muszą implementować `HasPlaces` (żłobki i kluby: liczba miejsc) i `ResidentGroup` (mieszkańcy: numer dzielnicy oraz liczba dzieci 0–2 i 3–6, policzona w preprocessingu).
 
-Podsumowanie wypisuje się w tym samym `./gradlew bootRun`, po imporcie i przetwarzaniu. Oprócz
-`data/processed/` potrzebuje:
-
-- `data/uug.json`: wyników geokodowania adresów (UUG) od prowadzącego; placówki w `processed`
-  mają tylko adres, a współrzędne dołączamy z tego pliku,
-- `data/msip/dzielnice.json`: granic dzielnic, pobieranych z MSIP przy pierwszym uruchomieniu.
+Podsumowanie wypisuje się w tym samym `./gradlew bootRun`, po imporcie i przetwarzaniu. Granice
+dzielnic bierze z cache importu (`data/raw/msip/`), rekordy z `data/processed/`, a współrzędne
+placówek z `data/uug.json`: wyników geokodowania adresów (UUG) od prowadzącego, bo placówki w
+`processed` mają tylko adres.
 
 Mieszkańców bierzemy z najnowszego dnia stanu. Wypisywanie podsumowania wyłącza:
 
