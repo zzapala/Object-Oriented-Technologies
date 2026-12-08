@@ -30,7 +30,7 @@ import tools.jackson.databind.JsonNode;
  *
  * <p>Nazwa, adres, typ, publiczność i specyfika pochodzą z najnowszego roku, w którym placówka
  * występuje. Wiersze, których nie da się odczytać, są pomijane z uwagą; pozostałe problemy
- * zgłaszają kontrole ({@link KindergartenCheck}), które nie odrzucają rekordów.
+ * zgłaszają kontrole z {@link KindergartenChecks}, które nie odrzucają rekordów.
  */
 @Component
 public class KindergartenPreprocessor implements DatasetPreprocessor<Kindergarten> {
@@ -44,13 +44,6 @@ public class KindergartenPreprocessor implements DatasetPreprocessor<Kindergarte
   /** Numery RSPO są liczbami, więc „RSPO 999” ma być przed „RSPO 1000”. */
   private static final Comparator<String> RSPO_ORDER =
       Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder());
-
-  private static final List<KindergartenCheck> CHECKS =
-      List.of(
-          new MissingSchoolYearCheck(),
-          new AddressChangeCheck(),
-          new OverCapacityCheck(),
-          new ChildrenByAgeSumCheck());
 
   @Override
   public ProcessedFile output() {
@@ -114,7 +107,7 @@ public class KindergartenPreprocessor implements DatasetPreprocessor<Kindergarte
   }
 
   private static Kindergarten checkAndMerge(KindergartenHistory history, Issues issues) {
-    CHECKS.forEach(check -> check.check(history, issues));
+    KindergartenChecks.ALL.forEach(check -> check.check(history, issues));
     return merge(history);
   }
 

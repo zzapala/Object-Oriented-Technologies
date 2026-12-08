@@ -19,9 +19,12 @@ class KindergartenChecksTest {
   @Test
   void missingSchoolYearListsAbsentYears() {
     assertThat(
-            run(new MissingSchoolYearCheck(), history(Map.of("2025/26", entry("Lea", "1", 10, 5)))))
+            run(
+                KindergartenChecks::missingSchoolYear,
+                history(Map.of("2025/26", entry("Lea", "1", 10, 5)))))
         .containsExactly(new Issue("RSPO 7", "brak w roku szkolnym 2024/25"));
-    assertThat(run(new MissingSchoolYearCheck(), bothYears(entry("Lea", "1", 10, 5)))).isEmpty();
+    assertThat(run(KindergartenChecks::missingSchoolYear, bothYears(entry("Lea", "1", 10, 5))))
+        .isEmpty();
   }
 
   @Test
@@ -29,10 +32,11 @@ class KindergartenChecksTest {
     KindergartenHistory moved =
         history(Map.of("2024/25", entry("Lea", "1", 10, 5), "2025/26", entry("Lea", "1A", 10, 5)));
 
-    assertThat(run(new AddressChangeCheck(), moved))
+    assertThat(run(KindergartenChecks::addressChange, moved))
         .containsExactly(
             new Issue("RSPO 7", "zmiana adresu w roku szkolnym 2025/26: Lea 1 → Lea 1A"));
-    assertThat(run(new AddressChangeCheck(), bothYears(entry("Lea", "1", 10, 5)))).isEmpty();
+    assertThat(run(KindergartenChecks::addressChange, bothYears(entry("Lea", "1", 10, 5))))
+        .isEmpty();
   }
 
   @Test
@@ -40,7 +44,7 @@ class KindergartenChecksTest {
     KindergartenHistory history =
         history(Map.of("2024/25", entry("Lea", "1", 10, 11), "2025/26", entry("Lea", "1", 10, 10)));
 
-    assertThat(run(new OverCapacityCheck(), history))
+    assertThat(run(KindergartenChecks::overCapacity, history))
         .containsExactly(new Issue("RSPO 7", "2024/25: więcej dzieci (11) niż miejsc (10)"));
   }
 
@@ -56,11 +60,17 @@ class KindergartenChecksTest {
             address("Lea", "1"),
             new KindergartenYear(10, 1, 5, Map.of(3, 2, 4, 2)));
 
-    assertThat(run(new ChildrenByAgeSumCheck(), history(Map.of("2024/25", mismatched))))
+    assertThat(run(KindergartenChecks::childrenByAgeSum, history(Map.of("2024/25", mismatched))))
         .containsExactly(
             new Issue(
                 "RSPO 7", "2024/25: suma dzieci według wieku (4) różni się od liczby dzieci (5)"));
-    assertThat(run(new ChildrenByAgeSumCheck(), bothYears(entry("Lea", "1", 10, 5)))).isEmpty();
+    assertThat(run(KindergartenChecks::childrenByAgeSum, bothYears(entry("Lea", "1", 10, 5))))
+        .isEmpty();
+  }
+
+  @Test
+  void runsAllChecksInOrder() {
+    assertThat(KindergartenChecks.ALL).hasSize(4);
   }
 
   @Test
