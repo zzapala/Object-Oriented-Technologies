@@ -1,0 +1,21 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# macOS
+.DS_Store
+
+# Dane pobierane z API (cache lokalny) i surowe pliki SIO z danymi kontaktowymi
+data/raw/
+data/_/
+*.xlsx
+notka.md
+
+# Wyniki przetwarzania, odtwarzane lokalnie z data/raw/
+data/processed/

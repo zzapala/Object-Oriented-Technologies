@@ -1,0 +1,205 @@
+{
+    "sources":  [
+                    {
+                        "dataset":  "PRZEDSZKOLA_2024_25",
+                        "sourceUrl":  "https://api.dane.gov.pl/media/resources/20260409/Wychowanie_przedszkolne_RSPO_lb_miejsc_oddzia%C5%82%C3%B3w_uczni%C3%B3w_wiek_rok_szkolny_20242025.xlsx",
+                        "stateDate":  "2024-09-30",
+                        "schoolYear":  "2024/25"
+                    },
+                    {
+                        "dataset":  "PRZEDSZKOLA_2025_26",
+                        "sourceUrl":  "https://api.dane.gov.pl/media/resources/20260724/Wychowanie_przedszkolne_RSPO_lb_miejsc_oddzia%C5%82%C3%B3w_uczni%C3%B3w_wiek_rok_szkolny_20252026_bez_przyszpital.xlsx",
+                        "stateDate":  "2025-09-30",
+                        "schoolYear":  "2025/26"
+                    }
+                ],
+    "records":  [
+                    {
+                        "rspo":  "3786",
+                        "name":  "SAMORZĄDOWE PRZEDSZKOLE NR 14 W KRAKOWIE",
+                        "type":  "KINDERGARTEN",
+                        "publicness":  "PUBLIC",
+                        "special":  false,
+                        "address":  {
+                                        "street":  "Młyńska Boczna",
+                                        "building":  "4",
+                                        "unit":  null,
+                                        "postalCode":  "31-470",
+                                        "city":  "Kraków"
+                                    },
+                        "years":  {
+                                      "2024/25":  {
+                                                      "places":  148,
+                                                      "groups":  8,
+                                                      "children":  124,
+                                                      "childrenByAge":  {
+                                                                            "2":  0,
+                                                                            "3":  31,
+                                                                            "4":  33,
+                                                                            "5":  22,
+                                                                            "6":  36,
+                                                                            "7":  1,
+                                                                            "8":  1,
+                                                                            "9":  0
+                                                                        }
+                                                  },
+                                      "2025/26":  {
+                                                      "places":  127,
+                                                      "groups":  8,
+                                                      "children":  108,
+                                                      "childrenByAge":  {
+                                                                            "2":  1,
+                                                                            "3":  15,
+                                                                            "4":  35,
+                                                                            "5":  29,
+                                                                            "6":  23,
+                                                                            "7":  5,
+                                                                            "8":  0,
+                                                                            "9":  0
+                                                                        }
+                                                  }
+                                  }
+                    },
+                    {
+                        "rspo":  "3924",
+                        "name":  "SAMORZĄDOWE PRZEDSZKOLE NR 6 IM. DR. HENRYKA JORDANA W KRAKOWIE",
+                        "type":  "KINDERGARTEN",
+                        "publicness":  "PUBLIC",
+                        "special":  false,
+                        "address":  {
+                                        "street":  "Franciszka Bujaka",
+                                        "building":  "17",
+                                        "unit":  null,
+                                        "postalCode":  "30-611",
+                                        "city":  "Kraków"
+                                    },
+                        "years":  {
+                                      "2024/25":  {
+                                                      "places":  422,
+                                                      "groups":  17,
+                                                      "children":  377,
+                                                      "childrenByAge":  {
+                                                                            "2":  2,
+                                                                            "3":  62,
+                                                                            "4":  98,
+                                                                            "5":  107,
+                                                                            "6":  106,
+                                                                            "7":  2,
+                                                                            "8":  0,
+                                                                            "9":  0
+                                                                        }
+                                                  },
+                                      "2025/26":  {
+                                                      "places":  397,
+                                                      "groups":  16,
+                                                      "children":  339,
+                                                      "childrenByAge":  {
+                                                                            "2":  1,
+                                                                            "3":  67,
+                                                                            "4":  60,
+                                                                            "5":  101,
+                                                                            "6":  108,
+                                                                            "7":  2,
+                                                                            "8":  0,
+                                                                            "9":  0
+                                                                        }
+                                                  }
+                                  }
+                    },
+                    {
+                        "rspo":  "26051",
+                        "name":  "PRZEDSZKOLE PRYWATNE \"DOROTKA\" Z ODDZIAŁAMI INTEGRACYJNYMI",
+                        "type":  "KINDERGARTEN",
+                        "publicness":  "NON_PUBLIC",
+                        "special":  false,
+                        "address":  {
+                                        "street":  "Kuźnicy Kołłątajowskiej",
+                                        "building":  "29A-B",
+                                        "unit":  null,
+                                        "postalCode":  "31-234",
+                                        "city":  "Kraków"
+                                    },
+                        "years":  {
+                                      "2024/25":  {
+                                                      "places":  54,
+                                                      "groups":  3,
+                                                      "children":  45,
+                                                      "childrenByAge":  {
+                                                                            "2":  3,
+                                                                            "3":  14,
+                                                                            "4":  5,
+                                                                            "5":  12,
+                                                                            "6":  11,
+                                                                            "7":  0,
+                                                                            "8":  0,
+                                                                            "9":  0
+                                                                        }
+                                                  },
+                                      "2025/26":  {
+                                                      "places":  54,
+                                                      "groups":  3,
+                                                      "children":  42,
+                                                      "childrenByAge":  {
+                                                                            "2":  0,
+                                                                            "3":  13,
+                                                                            "4":  13,
+                                                                            "5":  5,
+                                                                            "6":  11,
+                                                                            "7":  0,
+                                                                            "8":  0,
+                                                                            "9":  0
+                                                                        }
+                                                  }
+                                  }
+                    },
+                    {
+                        "rspo":  "120485",
+                        "name":  "NIEPUBLICZNE PRZEDSZKOLE JAGIELLOŃSKIEGO CENTRUM INNOWACJI W KRAKOWIE",
+                        "type":  "KINDERGARTEN",
+                        "publicness":  "NON_PUBLIC",
+                        "special":  false,
+                        "address":  {
+                                        "street":  "Profesora Michała Bobrzyńskiego",
+                                        "building":  "14 bud. C",
+                                        "unit":  null,
+                                        "postalCode":  "30-348",
+                                        "city":  "Kraków"
+                                    },
+                        "years":  {
+                                      "2024/25":  {
+                                                      "places":  70,
+                                                      "groups":  3,
+                                                      "children":  50,
+                                                      "childrenByAge":  {
+                                                                            "2":  1,
+                                                                            "3":  12,
+                                                                            "4":  12,
+                                                                            "5":  14,
+                                                                            "6":  11,
+                                                                            "7":  0,
+                                                                            "8":  0,
+                                                                            "9":  0
+                                                                        }
+                                                  },
+                                      "2025/26":  {
+                                                      "places":  75,
+                                                      "groups":  3,
+                                                      "children":  38,
+                                                      "childrenByAge":  {
+                                                                            "2":  0,
+                                                                            "3":  5,
+                                                                            "4":  11,
+                                                                            "5":  9,
+                                                                            "6":  13,
+                                                                            "7":  0,
+                                                                            "8":  0,
+                                                                            "9":  0
+                                                                        }
+                                                  }
+                                  }
+                    }
+                ],
+    "issues":  [
+
+               ]
+}
