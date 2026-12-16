@@ -2,6 +2,7 @@ package pl.edu.agh.to.familydistricts.preprocessing;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -18,46 +19,37 @@ public final class RawRow {
     }
   }
 
-  /** Tekst bez spacji na brzegach; {@code null}, jeśli pola nie ma albo jest puste. */
-  public String text(String field) {
-    JsonNode value = fields.get(field);
-    if (value == null || value.isNull()) {
-      return null;
-    }
-    String text =
-        value.canConvertToExactIntegral() ? value.bigIntegerValue().toString() : value.asString();
-    return text.isBlank() ? null : text.strip();
+  /** Tekst bez spacji na brzegach; pusty, jeśli pola nie ma albo jest puste. */
+  public Optional<String> text(String field) {
+    return value(field)
+        .map(
+            value ->
+                value.canConvertToExactIntegral()
+                    ? value.bigIntegerValue().toString()
+                    : value.asString())
+        .map(String::strip)
+        .filter(text -> !text.isEmpty());
   }
 
   public String requiredText(String field) {
-    String text = text(field);
-    if (text == null) {
-      throw new IllegalArgumentException("brak wartości w kolumnie " + field);
-    }
-    return text;
+    return text(field).orElseThrow(() -> InvalidRowException.missingValue(field));
   }
 
   /** Liczba całkowita; puste pole daje 0. */
   public int intOrZero(String field) {
-    JsonNode value = fields.get(field);
-    if (value == null || value.isNull()) {
-      return 0;
-    }
-    return toInt(field, value);
+    return value(field).map(value -> toInt(field, value)).orElse(0);
   }
 
   public int requiredInt(String field) {
-    JsonNode value = fields.get(field);
-    if (value == null || value.isNull()) {
-      throw new IllegalArgumentException("brak wartości w kolumnie " + field);
-    }
-    return toInt(field, value);
+    return value(field)
+        .map(value -> toInt(field, value))
+        .orElseThrow(() -> InvalidRowException.missingValue(field));
   }
 
   public double requiredDouble(String field) {
     JsonNode value = fields.get(field);
     if (value == null || !value.isNumber()) {
-      throw new IllegalArgumentException(
+      throw new InvalidRowException(
           "w kolumnie " + field + " jest " + value + ", a powinna być liczba");
     }
     return value.doubleValue();
@@ -67,9 +59,13 @@ public final class RawRow {
     return fields.keySet();
   }
 
+  private Optional<JsonNode> value(String field) {
+    return Optional.ofNullable(fields.get(field)).filter(value -> !value.isNull());
+  }
+
   private static int toInt(String field, JsonNode value) {
     if (!value.isNumber() || !value.canConvertToExactIntegral()) {
-      throw new IllegalArgumentException(
+      throw new InvalidRowException(
           "w kolumnie " + field + " jest " + value + ", a powinna być liczba całkowita");
     }
     return value.intValue();

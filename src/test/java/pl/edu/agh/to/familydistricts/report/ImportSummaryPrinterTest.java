@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import pl.edu.agh.to.familydistricts.assignment.FacilityAssigner;
@@ -27,41 +26,41 @@ import pl.edu.agh.to.familydistricts.domain.Nursery;
 import pl.edu.agh.to.familydistricts.domain.NurseryKind;
 import pl.edu.agh.to.familydistricts.domain.Park;
 import pl.edu.agh.to.familydistricts.domain.ParkType;
+import pl.edu.agh.to.familydistricts.domain.Publicness;
+import pl.edu.agh.to.familydistricts.domain.Rspo;
 
 class ImportSummaryPrinterTest {
 
-  private static final Address ADDRESS = new Address("Testowa", "1", null, "30-001", "Kraków");
+  private static final Address ADDRESS = new Address("Testowa", "1", "30-001", "Kraków");
   private static final LocalDate STATE_DATE = LocalDate.of(2025, 12, 31);
 
   /** Osiedle Centrum A 12, dzielnica XVIII. */
-  private static final Optional<Point> NOWA_HUTA = Optional.of(new Point(574445.46, 245441.22));
+  private static final Point NOWA_HUTA = new Point(574445.46, 245441.22);
 
   /** Osiedle Mistrzejowice 9, dzielnica XV. */
-  private static final Optional<Point> MISTRZEJOWICE = Optional.of(new Point(573021.74, 248226.76));
+  private static final Point MISTRZEJOWICE = new Point(573021.74, 248226.76);
 
-  private static final Optional<Point> OUTSIDE = Optional.of(new Point(500_000, 200_000));
+  private static final Point OUTSIDE = new Point(500_000, 200_000);
 
   private static String output;
 
-  private static Located<Kindergarten> kindergarten(String rspo, Optional<Point> location) {
-    Kindergarten record =
-        new Kindergarten(
-            rspo,
-            "Przedszkole " + rspo,
-            KindergartenType.KINDERGARTEN,
-            true,
-            false,
-            ADDRESS,
-            Map.of("2025/26", new KindergartenYear(100, 4, 90, Map.of(3, 90))));
-    return new Located<>(record, "RSPO " + rspo, location);
+  private static Kindergarten kindergarten(String rspo) {
+    return new Kindergarten(
+        Rspo.of(rspo),
+        "Przedszkole " + rspo,
+        KindergartenType.KINDERGARTEN,
+        Publicness.PUBLIC,
+        false,
+        ADDRESS,
+        Map.of("2025/26", new KindergartenYear(100, 4, 90, Map.of(3, 90))));
   }
 
-  private static Located<Nursery> nursery(String name, Optional<Point> location, int places) {
-    return new Located<>(new Nursery(name, NurseryKind.PRIVATE, ADDRESS, places), name, location);
+  private static Located<Nursery> nursery(String name, Point location, int places) {
+    return Located.at(new Nursery(name, NurseryKind.PRIVATE, ADDRESS, places), location);
   }
 
-  private static Located<ChildrenClub> club(String name, Optional<Point> location, int places) {
-    return new Located<>(new ChildrenClub(name, ADDRESS, places), name, location);
+  private static Located<ChildrenClub> club(String name, Point location, int places) {
+    return Located.at(new ChildrenClub(name, ADDRESS, places), location);
   }
 
   private static DistrictPopulation population(District district, Map<Integer, Integer> byAge) {
@@ -76,29 +75,34 @@ class ImportSummaryPrinterTest {
 
     new ImportSummaryPrinter(new PrintStream(buffer, true, StandardCharsets.UTF_8))
         .print(
-            facilities.assign(
+            new DistrictSummary(
+                facilities.assign(
+                    List.of(
+                        Located.at(kindergarten("1"), NOWA_HUTA),
+                        Located.at(kindergarten("2"), NOWA_HUTA),
+                        Located.notGeocoded(kindergarten("3")))),
+                facilities.assign(
+                    List.of(
+                        nursery("Ż1", NOWA_HUTA, 30),
+                        nursery("Ż2", MISTRZEJOWICE, 20),
+                        nursery("Ż3", OUTSIDE, 7))),
+                facilities.assign(List.of(club("K1", NOWA_HUTA, 15))),
+                ParkAssignment.of(
+                    List.of(
+                        new Park(
+                            "Bulwary Wisły",
+                            ParkType.PARK,
+                            List.of(
+                                District.I,
+                                District.II,
+                                District.VII,
+                                District.VIII,
+                                District.XIII),
+                            42.05),
+                        new Park("Park Ratuszowy", ParkType.PARK, List.of(District.XVIII), 3.5))),
                 List.of(
-                    kindergarten("1", NOWA_HUTA),
-                    kindergarten("2", NOWA_HUTA),
-                    kindergarten("3", Optional.empty()))),
-            facilities.assign(
-                List.of(
-                    nursery("Ż1", NOWA_HUTA, 30),
-                    nursery("Ż2", MISTRZEJOWICE, 20),
-                    nursery("Ż3", OUTSIDE, 7))),
-            facilities.assign(List.of(club("K1", NOWA_HUTA, 15))),
-            ParkAssignment.of(
-                List.of(
-                    new Park(
-                        "Bulwary Wisły",
-                        ParkType.PARK,
-                        List.of(
-                            District.I, District.II, District.VII, District.VIII, District.XIII),
-                        42.05),
-                    new Park("Park Ratuszowy", ParkType.PARK, List.of(District.XVIII), 3.5))),
-            List.of(
-                population(District.XVIII, Map.of(0, 10, 2, 5, 3, 4, 6, 3, 7, 100)),
-                population(District.XV, Map.of(1, 8))));
+                    population(District.XVIII, Map.of(0, 10, 2, 5, 3, 4, 6, 3, 7, 100)),
+                    population(District.XV, Map.of(1, 8)))));
     output = buffer.toString(StandardCharsets.UTF_8);
   }
 
@@ -142,7 +146,8 @@ class ImportSummaryPrinterTest {
   void printsUnassignedWithReasons() {
     assertThat(output)
         .contains("  przedszkola: 1 (brak współrzędnych (adres nie został zgeokodowany): 1)")
-        .contains("    - brak współrzędnych (adres nie został zgeokodowany): brak punktu [RSPO 3]")
+        .contains(
+            "    - brak współrzędnych (adres nie został zgeokodowany): brak punktu [RSPO 3 Przedszkole 3 (Testowa 1, 30-001)]")
         .contains("  żłobki: 1 (punkt poza granicami wszystkich 18 dzielnic: 1)");
     assertThat(line("  kluby dziecięce:")).isEqualTo("  kluby dziecięce: 0");
   }

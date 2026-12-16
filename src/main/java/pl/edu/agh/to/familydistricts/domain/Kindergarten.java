@@ -3,6 +3,7 @@ package pl.edu.agh.to.familydistricts.domain;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 /**
@@ -13,23 +14,37 @@ import java.util.TreeMap;
  * @param years dane według roku szkolnego, np. {@code 2024/25}
  */
 public record Kindergarten(
-    String rspo,
+    Rspo rspo,
     String name,
     KindergartenType type,
-    boolean publicFacility,
+    Publicness publicness,
     boolean special,
     Address address,
-    Map<String, KindergartenYear> years) {
+    Map<String, KindergartenYear> years)
+    implements Facility {
 
   public Kindergarten {
     Objects.requireNonNull(rspo, "rspo");
     Objects.requireNonNull(name, "name");
     Objects.requireNonNull(type, "type");
+    Objects.requireNonNull(publicness, "publicness");
     Objects.requireNonNull(address, "address");
     years = Collections.unmodifiableSortedMap(new TreeMap<>(years));
     if (years.isEmpty()) {
-      throw new IllegalArgumentException(
+      throw new InvalidRecordException(
           "przedszkole RSPO " + rspo + " nie ma danych z żadnego roku");
     }
+  }
+
+  /** Liczba miejsc w najnowszym roku szkolnym. */
+  @Override
+  public int places() {
+    SortedMap<String, KindergartenYear> byYear = (SortedMap<String, KindergartenYear>) years;
+    return byYear.get(byYear.lastKey()).places();
+  }
+
+  @Override
+  public String label() {
+    return "RSPO %s %s".formatted(rspo, name);
   }
 }

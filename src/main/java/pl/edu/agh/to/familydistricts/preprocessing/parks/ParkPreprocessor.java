@@ -7,12 +7,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 import pl.edu.agh.to.familydistricts.domain.District;
+import pl.edu.agh.to.familydistricts.domain.InvalidRecordException;
 import pl.edu.agh.to.familydistricts.domain.Park;
 import pl.edu.agh.to.familydistricts.domain.ParkType;
 import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
 import pl.edu.agh.to.familydistricts.preprocessing.AddressNormalizer;
 import pl.edu.agh.to.familydistricts.preprocessing.DatasetPreprocessor;
+import pl.edu.agh.to.familydistricts.preprocessing.InvalidRowException;
 import pl.edu.agh.to.familydistricts.preprocessing.Issues;
 import pl.edu.agh.to.familydistricts.preprocessing.PolishCollation;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedDataset;
@@ -52,14 +54,11 @@ public class ParkPreprocessor implements DatasetPreprocessor<Park> {
       for (JsonNode node : snapshot.data()) {
         rowNumber++;
         RawRow row = new RawRow(node);
-        String name = AddressNormalizer.clean(row.text("Nazwa"));
-        String label =
-            name != null
-                ? name
-                : "%s, wiersz %d".formatted(snapshot.dataset().fileSlug(), rowNumber);
+        String position = "%s, wiersz %d".formatted(snapshot.dataset().fileSlug(), rowNumber);
+        String label = row.text("Nazwa").map(AddressNormalizer::clean).orElse(position);
         try {
           parks.add(parse(row, label, issues));
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidRowException | InvalidRecordException e) {
           issues.skippedRow(label, e.getMessage());
         }
       }
@@ -96,7 +95,7 @@ public class ParkPreprocessor implements DatasetPreprocessor<Park> {
     for (String part : value.split(",")) {
       Matcher matcher = DISTRICT_PART.matcher(part.strip());
       if (!matcher.matches()) {
-        throw new IllegalArgumentException("nie rozpoznano dzielnicy „" + part.strip() + "”");
+        throw new InvalidRowException("nie rozpoznano dzielnicy „" + part.strip() + "”");
       }
       District district = District.fromRoman(matcher.group(1));
       String districtName = matcher.group(2);

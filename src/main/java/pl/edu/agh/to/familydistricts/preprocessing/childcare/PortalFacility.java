@@ -12,7 +12,7 @@ record PortalFacility(String name, Address address, int places) {
 
   /** Identyfikator w uwagach: nazwa z adresem, bo nazwy się powtarzają. */
   String label() {
-    String unit = address.unit() == null ? "" : "/" + address.unit();
+    String unit = address.unit().map(value -> "/" + value).orElse("");
     return "%s (%s %s%s)".formatted(name, address.street(), address.building(), unit);
   }
 }

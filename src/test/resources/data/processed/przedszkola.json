@@ -18,7 +18,7 @@
                         "rspo":  "3786",
                         "name":  "SAMORZĄDOWE PRZEDSZKOLE NR 14 W KRAKOWIE",
                         "type":  "KINDERGARTEN",
-                        "publicFacility":  true,
+                        "publicness":  "PUBLIC",
                         "special":  false,
                         "address":  {
                                         "street":  "Młyńska Boczna",
@@ -64,7 +64,7 @@
                         "rspo":  "3924",
                         "name":  "SAMORZĄDOWE PRZEDSZKOLE NR 6 IM. DR. HENRYKA JORDANA W KRAKOWIE",
                         "type":  "KINDERGARTEN",
-                        "publicFacility":  true,
+                        "publicness":  "PUBLIC",
                         "special":  false,
                         "address":  {
                                         "street":  "Franciszka Bujaka",
@@ -110,7 +110,7 @@
                         "rspo":  "26051",
                         "name":  "PRZEDSZKOLE PRYWATNE \"DOROTKA\" Z ODDZIAŁAMI INTEGRACYJNYMI",
                         "type":  "KINDERGARTEN",
-                        "publicFacility":  false,
+                        "publicness":  "NON_PUBLIC",
                         "special":  false,
                         "address":  {
                                         "street":  "Kuźnicy Kołłątajowskiej",
@@ -156,7 +156,7 @@
                         "rspo":  "120485",
                         "name":  "NIEPUBLICZNE PRZEDSZKOLE JAGIELLOŃSKIEGO CENTRUM INNOWACJI W KRAKOWIE",
                         "type":  "KINDERGARTEN",
-                        "publicFacility":  false,
+                        "publicness":  "NON_PUBLIC",
                         "special":  false,
                         "address":  {
                                         "street":  "Profesora Michała Bobrzyńskiego",

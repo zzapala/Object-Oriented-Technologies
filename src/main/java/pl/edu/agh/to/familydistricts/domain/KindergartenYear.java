@@ -21,7 +21,7 @@ public record KindergartenYear(
 
   private static void requireNonNegative(int value, String name) {
     if (value < 0) {
-      throw new IllegalArgumentException(name + " nie może być ujemne: " + value);
+      throw new InvalidRecordException(name + " nie może być ujemne: " + value);
     }
   }
 }

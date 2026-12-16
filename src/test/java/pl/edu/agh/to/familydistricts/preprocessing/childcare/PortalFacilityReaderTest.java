@@ -7,6 +7,7 @@ import static pl.edu.agh.to.familydistricts.preprocessing.childcare.PortalRows.t
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import pl.edu.agh.to.familydistricts.domain.Address;
 import pl.edu.agh.to.familydistricts.importer.Dataset;
@@ -33,7 +34,7 @@ class PortalFacilityReaderTest {
         .containsExactly(
             new PortalFacility(
                 "Klub Malucha",
-                new Address("Aleja 29 Listopada", "108", "LU", "30-147", "Kraków"),
+                new Address("Aleja 29 Listopada", "108", Optional.of("LU"), "30-147", "Kraków"),
                 15));
     assertThat(issues()).isEmpty();
   }
@@ -96,7 +97,7 @@ class PortalFacilityReaderTest {
             issues);
 
     assertThat(facilities)
-        .extracting(facility -> facility.address().unit())
+        .extracting(facility -> facility.address().unit().orElse(null))
         .containsExactly(null, "U1");
     assertThat(issues())
         .containsExactly(
@@ -111,7 +112,8 @@ class PortalFacilityReaderTest {
   @Test
   void labelIncludesUnitWhenPresent() {
     PortalFacility facility =
-        new PortalFacility("Klub", new Address("Grażyny", "18", "U1", "31-217", "Kraków"), 10);
+        new PortalFacility(
+            "Klub", new Address("Grażyny", "18", Optional.of("U1"), "31-217", "Kraków"), 10);
 
     assertThat(facility.label()).isEqualTo("Klub (Grażyny 18/U1)");
   }

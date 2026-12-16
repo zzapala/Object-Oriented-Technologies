@@ -13,15 +13,15 @@ public record Park(String name, ParkType type, List<District> districts, double 
 
   public Park {
     if (name == null || name.isBlank()) {
-      throw new IllegalArgumentException("name nie może być puste");
+      throw new InvalidRecordException("name nie może być puste");
     }
     Objects.requireNonNull(type, "type");
     districts = districts.stream().distinct().sorted().toList();
     if (districts.isEmpty()) {
-      throw new IllegalArgumentException("park " + name + " nie ma żadnej dzielnicy");
+      throw new InvalidRecordException("park " + name + " nie ma żadnej dzielnicy");
     }
     if (!(areaHa > 0)) {
-      throw new IllegalArgumentException("powierzchnia parku " + name + " musi być dodatnia");
+      throw new InvalidRecordException("powierzchnia parku " + name + " musi być dodatnia");
     }
   }
 }

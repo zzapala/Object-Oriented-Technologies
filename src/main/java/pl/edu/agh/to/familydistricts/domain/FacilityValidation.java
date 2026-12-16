@@ -8,11 +8,11 @@ final class FacilityValidation {
 
   static void requireValid(String name, Address address, int places) {
     if (name == null || name.isBlank()) {
-      throw new IllegalArgumentException("name nie może być puste");
+      throw new InvalidRecordException("name nie może być puste");
     }
     Objects.requireNonNull(address, "address");
     if (places < 0) {
-      throw new IllegalArgumentException("places nie może być ujemne: " + places);
+      throw new InvalidRecordException("places nie może być ujemne: " + places);
     }
   }
 }

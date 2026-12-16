@@ -69,7 +69,7 @@ class ProcessedDataReaderTest {
 
     assertThat(kindergartens).hasSize(4);
     assertThat(kindergartens)
-        .extracting(k -> k.record().rspo())
+        .extracting(k -> k.record().rspo().toString())
         .contains("3786", "26051", "120485");
     assertThat(kindergartens).allSatisfy(k -> assertThat(k.location()).isPresent());
     assertThat(kindergartens.getFirst().toString()).startsWith("RSPO 3786 ");

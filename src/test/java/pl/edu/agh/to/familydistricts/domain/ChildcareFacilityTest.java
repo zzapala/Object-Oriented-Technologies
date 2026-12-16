@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 class ChildcareFacilityTest {
 
-  private static final Address ADDRESS = new Address("Wiedeńska", "108", null, "30-147", "Kraków");
+  private static final Address ADDRESS = new Address("Wiedeńska", "108", "30-147", "Kraków");
 
   @Test
   void acceptsValidNurseryAndClub() {

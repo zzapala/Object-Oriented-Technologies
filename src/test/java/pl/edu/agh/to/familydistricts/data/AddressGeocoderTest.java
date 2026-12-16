@@ -35,10 +35,10 @@ class AddressGeocoderTest {
           ]
           """);
 
-  private final AddressGeocoder geocoder = new AddressGeocoder(ENTRIES);
+  private final AddressGeocoder geocoder = AddressGeocoder.fromJson(ENTRIES);
 
   private static Address address(String street, String building, String postalCode) {
-    return new Address(street, building, null, postalCode, "Kraków");
+    return new Address(street, building, postalCode, "Kraków");
   }
 
   @Test

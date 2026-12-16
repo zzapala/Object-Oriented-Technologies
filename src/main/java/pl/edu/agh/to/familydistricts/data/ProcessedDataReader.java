@@ -3,11 +3,10 @@ package pl.edu.agh.to.familydistricts.data;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Function;
 import pl.edu.agh.to.familydistricts.assignment.Located;
-import pl.edu.agh.to.familydistricts.domain.Address;
 import pl.edu.agh.to.familydistricts.domain.ChildrenClub;
 import pl.edu.agh.to.familydistricts.domain.DistrictPopulation;
+import pl.edu.agh.to.familydistricts.domain.Facility;
 import pl.edu.agh.to.familydistricts.domain.Kindergarten;
 import pl.edu.agh.to.familydistricts.domain.Nursery;
 import pl.edu.agh.to.familydistricts.domain.Park;
@@ -33,21 +32,15 @@ public final class ProcessedDataReader {
   }
 
   public List<Located<Kindergarten>> kindergartens() {
-    return located(
-        records(ProcessedFile.PRZEDSZKOLA, Kindergarten.class),
-        Kindergarten::address,
-        k -> "RSPO %s %s".formatted(k.rspo(), k.name()));
+    return located(records(ProcessedFile.PRZEDSZKOLA, Kindergarten.class));
   }
 
   public List<Located<Nursery>> nurseries() {
-    return located(records(ProcessedFile.ZLOBKI, Nursery.class), Nursery::address, Nursery::name);
+    return located(records(ProcessedFile.ZLOBKI, Nursery.class));
   }
 
   public List<Located<ChildrenClub>> clubs() {
-    return located(
-        records(ProcessedFile.KLUBY_DZIECIECE, ChildrenClub.class),
-        ChildrenClub::address,
-        ChildrenClub::name);
+    return located(records(ProcessedFile.KLUBY_DZIECIECE, ChildrenClub.class));
   }
 
   public List<Park> parks() {
@@ -64,17 +57,14 @@ public final class ProcessedDataReader {
         .orElse(List.of());
   }
 
-  private <T> List<Located<T>> located(
-      List<T> records, Function<T, Address> address, Function<T, String> name) {
-    return records.stream()
+  private <T extends Facility> List<Located<T>> located(List<T> facilities) {
+    return facilities.stream()
         .map(
-            r -> {
-              Address a = address.apply(r);
-              String description =
-                  "%s (%s %s, %s)"
-                      .formatted(name.apply(r), a.street(), a.building(), a.postalCode());
-              return new Located<>(r, description, geocoder.locate(a));
-            })
+            facility ->
+                geocoder
+                    .locate(facility.address())
+                    .map(point -> Located.at(facility, point))
+                    .orElseGet(() -> Located.notGeocoded(facility)))
         .toList();
   }
 

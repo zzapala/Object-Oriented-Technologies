@@ -1,23 +1,15 @@
 package pl.edu.agh.to.familydistricts;
 
-import java.nio.file.Path;
-import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import pl.edu.agh.to.familydistricts.assignment.DistrictBoundary;
-import pl.edu.agh.to.familydistricts.assignment.DistrictBoundaryParser;
-import pl.edu.agh.to.familydistricts.assignment.DistrictLocator;
 import pl.edu.agh.to.familydistricts.assignment.FacilityAssigner;
 import pl.edu.agh.to.familydistricts.assignment.ParkAssignment;
-import pl.edu.agh.to.familydistricts.data.AddressGeocoder;
 import pl.edu.agh.to.familydistricts.data.ProcessedDataReader;
-import pl.edu.agh.to.familydistricts.importer.Dataset;
-import pl.edu.agh.to.familydistricts.importer.RawDataStore;
-import pl.edu.agh.to.familydistricts.preprocessing.PreprocessingProperties;
+import pl.edu.agh.to.familydistricts.report.DistrictSummary;
 import pl.edu.agh.to.familydistricts.report.ImportSummaryPrinter;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Przy starcie aplikacji przypisuje przetworzone dane do dzielnic i wypisuje podsumowanie.
@@ -32,41 +24,33 @@ import tools.jackson.databind.json.JsonMapper;
     matchIfMissing = true)
 public class SummaryRunner implements CommandLineRunner {
 
-  private static final Path GEOCODING_RESULTS = Path.of("data", "uug.json");
+  private final ObjectProvider<FacilityAssigner> facilities;
+  private final ObjectProvider<ProcessedDataReader> data;
+  private final ImportSummaryPrinter printer;
 
-  private final JsonMapper mapper;
-  private final RawDataStore rawDataStore;
-  private final Path processedDirectory;
-
+  /**
+   * Przypisanie i odczyt plików dostaje przez {@link ObjectProvider}, bo granice dzielnic i pliki
+   * przetwarzania powstają dopiero w poprzednich runnerach.
+   */
   public SummaryRunner(
-      JsonMapper mapper, RawDataStore rawDataStore, PreprocessingProperties preprocessing) {
-    this.mapper = mapper;
-    this.rawDataStore = rawDataStore;
-    this.processedDirectory = preprocessing.outputDirectory();
+      ObjectProvider<FacilityAssigner> facilities,
+      ObjectProvider<ProcessedDataReader> data,
+      ImportSummaryPrinter printer) {
+    this.facilities = facilities;
+    this.data = data;
+    this.printer = printer;
   }
 
   @Override
   public void run(String... args) {
-    DistrictLocator locator = new DistrictLocator(districts());
-    AddressGeocoder geocoder = AddressGeocoder.fromFile(GEOCODING_RESULTS.toFile(), mapper);
-    ProcessedDataReader data = new ProcessedDataReader(processedDirectory, mapper, geocoder);
-    FacilityAssigner facilities = new FacilityAssigner(locator);
-
-    new ImportSummaryPrinter(System.out)
-        .print(
-            facilities.assign(data.kindergartens()),
-            facilities.assign(data.nurseries()),
-            facilities.assign(data.clubs()),
-            ParkAssignment.of(data.parks()),
-            data.latestResidents());
-  }
-
-  private List<DistrictBoundary> districts() {
-    return rawDataStore
-        .load(Dataset.DZIELNICE)
-        .map(snapshot -> DistrictBoundaryParser.parse(snapshot.data()))
-        .orElseThrow(
-            () ->
-                new IllegalStateException("Brak granic dzielnic w cache importu (data/raw/msip)"));
+    FacilityAssigner assigner = facilities.getObject();
+    ProcessedDataReader reader = data.getObject();
+    printer.print(
+        new DistrictSummary(
+            assigner.assign(reader.kindergartens()),
+            assigner.assign(reader.nurseries()),
+            assigner.assign(reader.clubs()),
+            ParkAssignment.of(reader.parks()),
+            reader.latestResidents()));
   }
 }

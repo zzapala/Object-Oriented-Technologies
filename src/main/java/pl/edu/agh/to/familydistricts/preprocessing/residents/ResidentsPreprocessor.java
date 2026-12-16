@@ -9,12 +9,16 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import pl.edu.agh.to.familydistricts.domain.District;
 import pl.edu.agh.to.familydistricts.domain.DistrictPopulation;
+import pl.edu.agh.to.familydistricts.domain.InvalidRecordException;
 import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
 import pl.edu.agh.to.familydistricts.preprocessing.DatasetPreprocessor;
+import pl.edu.agh.to.familydistricts.preprocessing.InvalidRowException;
 import pl.edu.agh.to.familydistricts.preprocessing.Issues;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedDataset;
 import pl.edu.agh.to.familydistricts.preprocessing.ProcessedFile;
@@ -61,39 +65,78 @@ public class ResidentsPreprocessor implements DatasetPreprocessor<DistrictPopula
         Objects.requireNonNull(
             snapshot.stateDate(), () -> "zbiór " + snapshot.dataset() + " nie ma daty stanu");
     String source = snapshot.dataset().fileSlug();
-    Map<District, SortedMap<Integer, Integer>> byDistrict = new EnumMap<>(District.class);
     Map<District, String> mismatchedLabels = new EnumMap<>(District.class);
+    List<ResidentsRow> rows = readRows(snapshot, stateDate, mismatchedLabels, issues);
+    reportMismatchedLabels(source, mismatchedLabels, issues);
+    return populations(source, stateDate, countByAge(rows), issues);
+  }
 
+  /** Poprawne wiersze zbioru; wiersze, których nie da się odczytać, pomija z uwagą. */
+  private static List<ResidentsRow> readRows(
+      DatasetSnapshot snapshot,
+      LocalDate stateDate,
+      Map<District, String> mismatchedLabels,
+      Issues issues) {
+    List<ResidentsRow> rows = new ArrayList<>();
     int rowNumber = 0;
     for (JsonNode node : snapshot.data()) {
       rowNumber++;
-      RawRow row = new RawRow(node);
       try {
-        District district = District.fromNumber(row.requiredInt("Nr_Dzielnicy"));
-        int age = stateDate.getYear() - row.requiredInt("Rok_Urodzenia");
-        int count = row.requiredInt("Liczba_osób");
-        if (age < 0) {
-          throw new IllegalArgumentException("rok urodzenia późniejszy niż data stanu");
-        }
-        if (count < 0) {
-          throw new IllegalArgumentException("ujemna liczba osób: " + count);
-        }
-        String label = row.text("Dzielnica");
-        if (label != null && !district.matchesLabel(label)) {
-          mismatchedLabels.putIfAbsent(district, label);
-        }
-        byDistrict.computeIfAbsent(district, d -> new TreeMap<>()).merge(age, count, Integer::sum);
-      } catch (IllegalArgumentException e) {
-        issues.skippedRow("%s, wiersz %d".formatted(source, rowNumber), e.getMessage());
+        rows.add(parse(new RawRow(node), stateDate, mismatchedLabels));
+      } catch (InvalidRowException | InvalidRecordException e) {
+        issues.skippedRow(
+            "%s, wiersz %d".formatted(snapshot.dataset().fileSlug(), rowNumber), e.getMessage());
       }
     }
+    return rows;
+  }
 
+  /** Podpis dzielnicy niepasujący do jej numeru dopisuje do {@code mismatchedLabels}. */
+  private static ResidentsRow parse(
+      RawRow row, LocalDate stateDate, Map<District, String> mismatchedLabels) {
+    District district = District.fromNumber(row.requiredInt("Nr_Dzielnicy"));
+    int age = stateDate.getYear() - row.requiredInt("Rok_Urodzenia");
+    int count = row.requiredInt("Liczba_osób");
+    if (age < 0) {
+      throw new InvalidRowException("rok urodzenia późniejszy niż data stanu");
+    }
+    if (count < 0) {
+      throw new InvalidRowException("ujemna liczba osób: " + count);
+    }
+    row.text("Dzielnica")
+        .filter(label -> !district.matchesLabel(label))
+        .ifPresent(label -> mismatchedLabels.putIfAbsent(district, label));
+    return new ResidentsRow(district, age, count);
+  }
+
+  private static void reportMismatchedLabels(
+      String source, Map<District, String> mismatchedLabels, Issues issues) {
     mismatchedLabels.forEach(
         (district, label) ->
             issues.add(
                 source + ", dzielnica " + district,
                 "nazwa „%s” nie pasuje do numeru dzielnicy (%s); przyjęto numer"
                     .formatted(label, district.districtName())));
+  }
+
+  /** Liczba mieszkańców według dzielnicy i wieku. */
+  private static Map<District, SortedMap<Integer, Integer>> countByAge(List<ResidentsRow> rows) {
+    Supplier<SortedMap<Integer, Integer>> byAge = TreeMap::new;
+    return rows.stream()
+        .collect(
+            Collectors.groupingBy(
+                ResidentsRow::district,
+                () -> new EnumMap<>(District.class),
+                Collectors.groupingBy(
+                    ResidentsRow::age, byAge, Collectors.summingInt(ResidentsRow::count))));
+  }
+
+  /** Populacja każdej dzielnicy; dzielnica bez mieszkańców w zbiorze dostaje uwagę. */
+  private static List<DistrictPopulation> populations(
+      String source,
+      LocalDate stateDate,
+      Map<District, SortedMap<Integer, Integer>> byDistrict,
+      Issues issues) {
     List<DistrictPopulation> populations = new ArrayList<>();
     for (District district : District.values()) {
       SortedMap<Integer, Integer> ages = byDistrict.get(district);
@@ -115,4 +158,7 @@ public class ResidentsPreprocessor implements DatasetPreprocessor<DistrictPopula
     int total = filled.values().stream().mapToInt(Integer::intValue).sum();
     return new DistrictPopulation(district, stateDate, total, filled);
   }
+
+  /** Jeden poprawny wiersz zbioru: liczba mieszkańców dzielnicy w danym wieku. */
+  private record ResidentsRow(District district, int age, int count) {}
 }

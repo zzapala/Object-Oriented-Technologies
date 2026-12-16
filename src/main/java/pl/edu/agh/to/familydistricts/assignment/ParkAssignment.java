@@ -1,8 +1,11 @@
 package pl.edu.agh.to.familydistricts.assignment;
 
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import pl.edu.agh.to.familydistricts.domain.District;
 import pl.edu.agh.to.familydistricts.domain.Park;
 
@@ -24,13 +27,18 @@ public record ParkAssignment(Map<District, List<ParkShare>> shares, int parkCoun
 
   /** Każdy park dostaje po równo w każdej ze swoich dzielnic. */
   public static ParkAssignment of(List<Park> parks) {
-    Map<District, List<ParkShare>> shares = AssignmentResult.emptyBuckets();
-    for (Park park : parks) {
-      double share = park.areaHa() / park.districts().size();
-      park.districts()
-          .forEach(district -> shares.get(district).add(new ParkShare(park, district, share)));
-    }
+    Map<District, List<ParkShare>> shares =
+        parks.stream()
+            .flatMap(ParkAssignment::equalShares)
+            .collect(
+                Collectors.groupingBy(
+                    ParkShare::district, () -> new EnumMap<>(District.class), Collectors.toList()));
     return new ParkAssignment(shares, parks.size());
+  }
+
+  private static Stream<ParkShare> equalShares(Park park) {
+    double share = park.areaHa() / park.districts().size();
+    return park.districts().stream().map(district -> new ParkShare(park, district, share));
   }
 
   public List<ParkShare> in(District district) {

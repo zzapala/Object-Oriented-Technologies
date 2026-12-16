@@ -20,6 +20,6 @@ public enum ParkType {
     return Arrays.stream(values())
         .filter(type -> type.sourceLabel.equalsIgnoreCase(label.strip()))
         .findFirst()
-        .orElseThrow(() -> new IllegalArgumentException("nieznany typ parku: " + label));
+        .orElseThrow(() -> new InvalidRecordException("nieznany typ parku: " + label));
   }
 }

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
 import pl.edu.agh.to.familydistricts.importer.ImportProperties;
+import pl.edu.agh.to.familydistricts.importer.MissingDatasetException;
 import pl.edu.agh.to.familydistricts.importer.RawDataStore;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -78,7 +79,7 @@ class PreprocessingServiceTest {
         service(new CountingPreprocessor(ProcessedFile.PARKI, List.of(Dataset.PARKI)));
 
     assertThatThrownBy(service::preprocessAll)
-        .isInstanceOf(IllegalStateException.class)
+        .isInstanceOf(MissingDatasetException.class)
         .hasMessageContaining("PARKI");
   }
 

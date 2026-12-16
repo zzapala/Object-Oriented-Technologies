@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import pl.edu.agh.to.familydistricts.domain.Address;
 import pl.edu.agh.to.familydistricts.domain.KindergartenType;
 import pl.edu.agh.to.familydistricts.domain.KindergartenYear;
+import pl.edu.agh.to.familydistricts.domain.Publicness;
+import pl.edu.agh.to.familydistricts.domain.Rspo;
 import pl.edu.agh.to.familydistricts.preprocessing.Issue;
 import pl.edu.agh.to.familydistricts.preprocessing.Issues;
 
@@ -52,10 +54,10 @@ class KindergartenChecksTest {
   void childrenByAgeSumMustMatchTotal() {
     KindergartenEntry mismatched =
         new KindergartenEntry(
-            "7",
+            Rspo.of("7"),
             "P",
             KindergartenType.KINDERGARTEN,
-            true,
+            Publicness.PUBLIC,
             false,
             address("Lea", "1"),
             new KindergartenYear(10, 1, 5, Map.of(3, 2, 4, 2)));
@@ -94,21 +96,21 @@ class KindergartenChecksTest {
   }
 
   private static KindergartenHistory history(Map<String, KindergartenEntry> years) {
-    return new KindergartenHistory("7", new TreeMap<>(years), BOTH_YEARS);
+    return new KindergartenHistory(Rspo.of("7"), new TreeMap<>(years), BOTH_YEARS);
   }
 
   private static KindergartenEntry entry(String street, String building, int places, int children) {
     return new KindergartenEntry(
-        "7",
+        Rspo.of("7"),
         "P",
         KindergartenType.KINDERGARTEN,
-        true,
+        Publicness.PUBLIC,
         false,
         address(street, building),
         new KindergartenYear(places, 1, children, Map.of(3, children)));
   }
 
   private static Address address(String street, String building) {
-    return new Address(street, building, null, "31-217", "Kraków");
+    return new Address(street, building, "31-217", "Kraków");
   }
 }

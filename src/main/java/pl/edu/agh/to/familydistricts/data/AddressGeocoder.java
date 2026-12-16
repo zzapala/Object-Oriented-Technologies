@@ -31,14 +31,26 @@ public final class AddressGeocoder {
   /** Numer budynku na początku pola, np. {@code 15} z {@code "15 LU 1"} albo {@code "30 c"}. */
   private static final Pattern BUILDING = Pattern.compile("^(\\d+\\s?[A-Za-z]?)\\b");
 
-  private final Map<String, Point> byFullKey = new HashMap<>();
-  private final Map<String, List<Point>> byStreetAndBuilding = new HashMap<>();
+  private final Map<String, Point> byFullKey;
+  private final Map<String, List<Point>> byStreetAndBuilding;
+
+  private AddressGeocoder(
+      Map<String, Point> byFullKey, Map<String, List<Point>> byStreetAndBuilding) {
+    this.byFullKey = Map.copyOf(byFullKey);
+    this.byStreetAndBuilding = Map.copyOf(byStreetAndBuilding);
+  }
+
+  public static AddressGeocoder fromFile(File file, JsonMapper mapper) {
+    return fromJson(mapper.readTree(file));
+  }
 
   /**
    * @param entries tablica wyników geokodowania: {@code address{street, houseNumber, postcode}} i
    *     {@code point{x, y}}; wpisy bez punktu są pomijane
    */
-  public AddressGeocoder(JsonNode entries) {
+  public static AddressGeocoder fromJson(JsonNode entries) {
+    Map<String, Point> byFullKey = new HashMap<>();
+    Map<String, List<Point>> byStreetAndBuilding = new HashMap<>();
     for (JsonNode entry : entries) {
       JsonNode point = entry.path("point");
       if (!point.isObject()) {
@@ -52,12 +64,15 @@ public final class AddressGeocoder {
         street = withNumber.group(1);
         building = building.isBlank() ? withNumber.group(2) : building;
       }
-      add(street, building, address.path("postcode").asString(""), point);
+      Point location = new Point(point.path("x").asDouble(), point.path("y").asDouble());
+      byFullKey.putIfAbsent(key(street, building, address.path("postcode").asString("")), location);
+      List<Point> candidates =
+          byStreetAndBuilding.computeIfAbsent(key(street, building, ""), k -> new ArrayList<>());
+      if (!candidates.contains(location)) {
+        candidates.add(location);
+      }
     }
-  }
-
-  public static AddressGeocoder fromFile(File file, JsonMapper mapper) {
-    return new AddressGeocoder(mapper.readTree(file));
+    return new AddressGeocoder(byFullKey, byStreetAndBuilding);
   }
 
   public Optional<Point> locate(Address address) {
@@ -68,16 +83,6 @@ public final class AddressGeocoder {
     List<Point> candidates =
         byStreetAndBuilding.getOrDefault(key(address.street(), address.building(), ""), List.of());
     return candidates.size() == 1 ? Optional.of(candidates.getFirst()) : Optional.empty();
-  }
-
-  private void add(String street, String building, String postcode, JsonNode pointNode) {
-    Point point = new Point(pointNode.path("x").asDouble(), pointNode.path("y").asDouble());
-    byFullKey.putIfAbsent(key(street, building, postcode), point);
-    List<Point> candidates =
-        byStreetAndBuilding.computeIfAbsent(key(street, building, ""), k -> new ArrayList<>());
-    if (!candidates.contains(point)) {
-      candidates.add(point);
-    }
   }
 
   private static String key(String street, String building, String postcode) {

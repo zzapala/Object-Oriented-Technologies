@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 class KindergartenTest {
 
-  private static final Address ADDRESS = new Address("Grażyny", "18", null, "31-217", "Kraków");
+  private static final Address ADDRESS = new Address("Grażyny", "18", "31-217", "Kraków");
 
   @Test
   void mapsSourceTypeLabels() {
@@ -53,7 +53,13 @@ class KindergartenTest {
     assertThatThrownBy(
             () ->
                 new Kindergarten(
-                    "1", "P", KindergartenType.KINDERGARTEN, true, false, ADDRESS, new TreeMap<>()))
+                    Rspo.of("1"),
+                    "P",
+                    KindergartenType.KINDERGARTEN,
+                    Publicness.PUBLIC,
+                    false,
+                    ADDRESS,
+                    new TreeMap<>()))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("RSPO 1");
   }

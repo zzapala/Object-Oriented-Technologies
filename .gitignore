@@ -13,6 +13,7 @@ out/
 
 # Dane pobierane z API (cache lokalny) i surowe pliki SIO z danymi kontaktowymi
 data/raw/
+data/_/
 *.xlsx
 notka.md
 

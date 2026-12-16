@@ -6,6 +6,7 @@ import static pl.edu.agh.to.familydistricts.preprocessing.childcare.PortalRows.t
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import pl.edu.agh.to.familydistricts.domain.Address;
 import pl.edu.agh.to.familydistricts.domain.ChildrenClub;
@@ -43,6 +44,6 @@ class ChildrenClubPreprocessorTest {
   }
 
   private static Address address(String street, String building, String unit) {
-    return new Address(street, building, unit, "30-147", "Kraków");
+    return new Address(street, building, Optional.ofNullable(unit), "30-147", "Kraków");
   }
 }

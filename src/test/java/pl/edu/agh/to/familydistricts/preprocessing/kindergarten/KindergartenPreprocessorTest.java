@@ -15,6 +15,8 @@ import pl.edu.agh.to.familydistricts.domain.Address;
 import pl.edu.agh.to.familydistricts.domain.Kindergarten;
 import pl.edu.agh.to.familydistricts.domain.KindergartenType;
 import pl.edu.agh.to.familydistricts.domain.KindergartenYear;
+import pl.edu.agh.to.familydistricts.domain.Publicness;
+import pl.edu.agh.to.familydistricts.domain.Rspo;
 import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
 import pl.edu.agh.to.familydistricts.preprocessing.Issue;
@@ -40,12 +42,12 @@ class KindergartenPreprocessorTest {
     assertThat(result.records())
         .containsExactly(
             new Kindergarten(
-                "278507",
+                Rspo.of("278507"),
                 "PRZEDSZKOLE 278507",
                 KindergartenType.KINDERGARTEN,
-                true,
+                Publicness.PUBLIC,
                 false,
-                new Address("Grażyny", "18", null, "31-217", "Kraków"),
+                new Address("Grażyny", "18", "31-217", "Kraków"),
                 Map.of("2024/25", new KindergartenYear(25, 1, 3, Map.of(2, 1, 3, 2, 4, 0)))));
     assertThat(result.issues()).isEmpty();
   }
@@ -145,7 +147,7 @@ class KindergartenPreprocessorTest {
             .getFirst();
 
     assertThat(kindergarten.type()).isEqualTo(KindergartenType.PRESCHOOL_POINT);
-    assertThat(kindergarten.publicFacility()).isFalse();
+    assertThat(kindergarten.publicness()).isEqualTo(Publicness.NON_PUBLIC);
     assertThat(kindergarten.special()).isTrue();
   }
 
@@ -165,7 +167,7 @@ class KindergartenPreprocessorTest {
                     row("3", noRspo),
                     row("4"))));
 
-    assertThat(result.records()).extracting(Kindergarten::rspo).containsExactly("4");
+    assertThat(result.records()).extracting(Kindergarten::rspo).containsExactly(Rspo.of("4"));
     assertThat(result.issues())
         .extracting(Issue::record)
         .containsExactly("RSPO 1", "RSPO 2", "2024/25, wiersz 3");
@@ -191,7 +193,7 @@ class KindergartenPreprocessorTest {
 
     assertThat(result.records())
         .extracting(Kindergarten::rspo)
-        .containsExactly("20", "999", "1000");
+        .containsExactly(Rspo.of("20"), Rspo.of("999"), Rspo.of("1000"));
   }
 
   @Test

@@ -47,14 +47,14 @@ public enum District {
     return Arrays.stream(values())
         .filter(district -> district.number == number)
         .findFirst()
-        .orElseThrow(() -> new IllegalArgumentException("nie ma dzielnicy o numerze " + number));
+        .orElseThrow(() -> new InvalidRecordException("nie ma dzielnicy o numerze " + number));
   }
 
   public static District fromRoman(String roman) {
     return Arrays.stream(values())
         .filter(district -> district.name().equalsIgnoreCase(roman.strip()))
         .findFirst()
-        .orElseThrow(() -> new IllegalArgumentException("nie ma dzielnicy o numerze " + roman));
+        .orElseThrow(() -> new InvalidRecordException("nie ma dzielnicy o numerze " + roman));
   }
 
   /**

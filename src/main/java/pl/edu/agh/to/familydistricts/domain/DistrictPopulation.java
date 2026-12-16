@@ -21,7 +21,7 @@ public record DistrictPopulation(
     byAge = Collections.unmodifiableSortedMap(new TreeMap<>(byAge));
     int sum = byAge.values().stream().mapToInt(Integer::intValue).sum();
     if (sum != total) {
-      throw new IllegalArgumentException(
+      throw new InvalidRecordException(
           "suma według wieku (%d) różni się od liczby mieszkańców (%d)".formatted(sum, total));
     }
   }

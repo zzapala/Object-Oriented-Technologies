@@ -4,8 +4,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import pl.edu.agh.to.familydistricts.domain.Address;
+import pl.edu.agh.to.familydistricts.domain.InvalidRecordException;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
+import pl.edu.agh.to.familydistricts.preprocessing.AddressColumns;
 import pl.edu.agh.to.familydistricts.preprocessing.AddressNormalizer;
+import pl.edu.agh.to.familydistricts.preprocessing.InvalidRowException;
 import pl.edu.agh.to.familydistricts.preprocessing.Issues;
 import pl.edu.agh.to.familydistricts.preprocessing.RawRow;
 import tools.jackson.databind.JsonNode;
@@ -15,6 +18,9 @@ import tools.jackson.databind.JsonNode;
  * dla {@link NurseryPreprocessor} i {@link ChildrenClubPreprocessor}.
  */
 final class PortalFacilityReader {
+
+  private static final AddressColumns ADDRESS =
+      new AddressColumns("Ulica", "Numer budynku", "Numer lokalu", "Kod pocztowy", "Miasto");
 
   private PortalFacilityReader() {}
 
@@ -41,7 +47,7 @@ final class PortalFacilityReader {
               "kod pocztowy spoza Krakowa: %s; zostawiony bez zmian"
                   .formatted(facility.address().postalCode()));
         }
-      } catch (IllegalArgumentException e) {
+      } catch (InvalidRowException | InvalidRecordException e) {
         issues.skippedRow(rowLabel(row, snapshot, rowNumber), e.getMessage());
       }
     }
@@ -49,13 +55,7 @@ final class PortalFacilityReader {
   }
 
   private static PortalFacility parse(RawRow row) {
-    Address address =
-        AddressNormalizer.normalize(
-            row.text("Ulica"),
-            row.text("Numer budynku"),
-            row.text("Numer lokalu"),
-            row.text("Kod pocztowy"),
-            row.text("Miasto"));
+    Address address = AddressNormalizer.normalize(row, ADDRESS);
     return new PortalFacility(
         AddressNormalizer.clean(row.requiredText("Nazwa")),
         address,
@@ -63,8 +63,9 @@ final class PortalFacilityReader {
   }
 
   private static String rowLabel(RawRow row, DatasetSnapshot snapshot, int rowNumber) {
-    String name = AddressNormalizer.clean(row.text("Nazwa"));
     String position = "%s, wiersz %d".formatted(snapshot.dataset().fileSlug(), rowNumber);
-    return name != null ? name + " (" + position + ")" : position;
+    return row.text("Nazwa")
+        .map(name -> AddressNormalizer.clean(name) + " (" + position + ")")
+        .orElse(position);
   }
 }

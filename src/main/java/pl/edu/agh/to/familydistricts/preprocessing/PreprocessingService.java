@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import pl.edu.agh.to.familydistricts.importer.Dataset;
 import pl.edu.agh.to.familydistricts.importer.DatasetSnapshot;
+import pl.edu.agh.to.familydistricts.importer.MissingDatasetException;
 import pl.edu.agh.to.familydistricts.importer.RawDataStore;
 
 @Service
@@ -35,14 +36,7 @@ public class PreprocessingService {
 
   private List<DatasetSnapshot> load(List<Dataset> datasets) {
     return datasets.stream()
-        .map(
-            dataset ->
-                store
-                    .load(dataset)
-                    .orElseThrow(
-                        () ->
-                            new IllegalStateException(
-                                "Brak surowego zbioru " + dataset + "; najpierw uruchom import")))
+        .map(dataset -> store.load(dataset).orElseThrow(() -> new MissingDatasetException(dataset)))
         .toList();
   }
 }

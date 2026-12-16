@@ -18,6 +18,6 @@ public enum KindergartenType {
     return Arrays.stream(values())
         .filter(type -> type.sourceLabel.equalsIgnoreCase(label))
         .findFirst()
-        .orElseThrow(() -> new IllegalArgumentException("nieznany typ placówki: " + label));
+        .orElseThrow(() -> new InvalidRecordException("nieznany typ placówki: " + label));
   }
 }

@@ -31,7 +31,7 @@ class ProcessedDataWriterTest {
                     "https://example.org/kluby",
                     LocalDate.of(2026, 7, 22),
                     null)),
-            List.of(new Address("Wiedeńska", "108", null, "33-332", "Kraków")),
+            List.of(new Address("Wiedeńska", "108", "33-332", "Kraków")),
             List.of(new Issue("Klub Malucha", "kod pocztowy spoza Krakowa: 33-332")));
 
     Path file = writer.write(ProcessedFile.KLUBY_DZIECIECE, dataset);
